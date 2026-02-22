@@ -5,6 +5,8 @@ type Bucket = {
 
 const createInviteBuckets = new Map<string, Bucket>();
 const acceptInviteBuckets = new Map<string, Bucket>();
+const createSessionBuckets = new Map<string, Bucket>();
+const joinSessionBuckets = new Map<string, Bucket>();
 
 function nowMs() {
 	return Date.now();
@@ -45,4 +47,12 @@ export function enforceCreateInviteRateLimit(userId: string, boardId: string) {
 
 export function enforceAcceptInviteRateLimit(userId: string) {
 	consume(acceptInviteBuckets, userId, 20, 60 * 1000);
+}
+
+export function enforceCreateSessionRateLimit(userId: string) {
+	consume(createSessionBuckets, userId, 5, 60 * 1000);
+}
+
+export function enforceJoinSessionRateLimit(userId: string) {
+	consume(joinSessionBuckets, userId, 10, 60 * 1000);
 }

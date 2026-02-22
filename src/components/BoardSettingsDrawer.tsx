@@ -1,5 +1,5 @@
-import { X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { Copy, X } from "lucide-react";
+import { useEffect, useId, useMemo, useState } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { getMetricsSummary } from "@/lib/collab-telemetry";
 import { roleBadgeClassName } from "@/lib/notes";
@@ -22,6 +22,28 @@ type BoardMemberSummary = {
 	role: "owner" | "editor" | "viewer";
 	createdAt: string;
 	displayName: string | null;
+};
+
+type SessionParticipant = {
+	id: string;
+	sessionId: string;
+	userId: string;
+	displayName: string;
+	role: "viewer" | "editor";
+	isAnonymous: boolean;
+	joinedAt: string;
+};
+
+type BoardSession = {
+	id: string;
+	boardId: string;
+	hostUserId: string;
+	code: string;
+	allowAnonymous: boolean;
+	defaultRole: "viewer" | "editor";
+	expiresAt: string;
+	endedAt: string | null;
+	createdAt: string;
 };
 
 type BoardSettingsDrawerProps = {
@@ -74,7 +96,40 @@ type BoardSettingsDrawerProps = {
 	conflictCount: number;
 	syncFailureCount: number;
 	realtimeStatus: "unconfigured" | "connecting" | "connected" | "error";
+	// Live Session
+	activeSession?: BoardSession | null;
+	sessionParticipants?: SessionParticipant[];
+	onStartSession?: (allowAnonymous: boolean, durationMinutes: number) => void;
+	isStartingSession?: boolean;
+	onEndSession?: () => void;
+	isEndingSession?: boolean;
+	onPromoteParticipant?: (userId: string, role: "editor" | "viewer") => void;
 };
+
+function useCountdown(expiresAt: string | undefined) {
+	const [remaining, setRemaining] = useState("");
+	useEffect(() => {
+		if (!expiresAt) {
+			setRemaining("");
+			return;
+		}
+		const update = () => {
+			const diff = new Date(expiresAt).getTime() - Date.now();
+			if (diff <= 0) {
+				setRemaining("Expired");
+				return;
+			}
+			const h = Math.floor(diff / 3_600_000);
+			const m = Math.floor((diff % 3_600_000) / 60_000);
+			const s = Math.floor((diff % 60_000) / 1000);
+			setRemaining(h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`);
+		};
+		update();
+		const timer = setInterval(update, 1000);
+		return () => clearInterval(timer);
+	}, [expiresAt]);
+	return remaining;
+}
 
 export default function BoardSettingsDrawer({
 	open,
@@ -83,6 +138,7 @@ export default function BoardSettingsDrawer({
 	boardTitleDraft,
 	onBoardTitleDraftChange,
 	isOwner,
+	canEdit,
 	role,
 	members,
 	currentUserId,
@@ -116,6 +172,13 @@ export default function BoardSettingsDrawer({
 	conflictCount,
 	syncFailureCount,
 	realtimeStatus,
+	activeSession,
+	sessionParticipants = [],
+	onStartSession,
+	isStartingSession = false,
+	onEndSession,
+	isEndingSession = false,
+	onPromoteParticipant,
 }: BoardSettingsDrawerProps) {
 	const drawerId = useId();
 	const [confirmAction, setConfirmAction] = useState<
@@ -124,11 +187,25 @@ export default function BoardSettingsDrawer({
 		| { type: "transferOwnership"; userId: string }
 		| { type: "leaveBoard" }
 		| { type: "deleteBoard" }
+		| { type: "endSession" }
 	>(null);
 
+	const [sessionAllowAnon, setSessionAllowAnon] = useState(false);
+	const [sessionDuration, setSessionDuration] = useState(60);
+
 	const telemetry = useMemo(() => (open ? getMetricsSummary() : null), [open]);
+	const countdown = useCountdown(activeSession?.expiresAt);
+	const isHost = activeSession?.hostUserId === currentUserId;
 
 	if (!open) return null;
+
+	const copyToClipboard = async (text: string) => {
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			// Clipboard not available
+		}
+	};
 
 	return (
 		<>
@@ -159,6 +236,46 @@ export default function BoardSettingsDrawer({
 						<X className="w-5 h-5" />
 					</button>
 				</div>
+
+				{/* Live Session section */}
+				{canEdit || activeSession ? (
+					<div className="p-4 border-b border-slate-700/50">
+						<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+							Live Session
+						</h3>
+						{activeSession ? (
+							<ActiveSessionView
+								session={activeSession}
+								participants={sessionParticipants}
+								countdown={countdown}
+								isHost={isHost}
+								currentUserId={currentUserId}
+								onEndSession={() => setConfirmAction({ type: "endSession" })}
+								isEndingSession={isEndingSession}
+								onPromoteParticipant={onPromoteParticipant}
+								onCopyCode={() => void copyToClipboard(activeSession.code)}
+								onCopyJoinLink={() => {
+									const baseUrl =
+										typeof window !== "undefined" ? window.location.origin : "";
+									void copyToClipboard(
+										`${baseUrl}/join?code=${activeSession.code}`,
+									);
+								}}
+							/>
+						) : canEdit ? (
+							<StartSessionForm
+								allowAnonymous={sessionAllowAnon}
+								onAllowAnonymousChange={setSessionAllowAnon}
+								duration={sessionDuration}
+								onDurationChange={setSessionDuration}
+								onStart={() =>
+									onStartSession?.(sessionAllowAnon, sessionDuration)
+								}
+								isStarting={isStartingSession}
+							/>
+						) : null}
+					</div>
+				) : null}
 
 				{/* Sync stats */}
 				<div className="p-4 border-b border-slate-700/50">
@@ -562,6 +679,213 @@ export default function BoardSettingsDrawer({
 				}}
 				onCancel={() => setConfirmAction(null)}
 			/>
+			<ConfirmDialog
+				open={confirmAction?.type === "endSession"}
+				title="End live session"
+				description="End this live session? All guest access granted through this session will be revoked immediately."
+				confirmLabel="End session"
+				variant="destructive"
+				onConfirm={() => {
+					onEndSession?.();
+					setConfirmAction(null);
+				}}
+				onCancel={() => setConfirmAction(null)}
+			/>
 		</>
+	);
+}
+
+// ============================================================
+// Sub-components
+// ============================================================
+
+function StartSessionForm({
+	allowAnonymous,
+	onAllowAnonymousChange,
+	duration,
+	onDurationChange,
+	onStart,
+	isStarting,
+}: {
+	allowAnonymous: boolean;
+	onAllowAnonymousChange: (v: boolean) => void;
+	duration: number;
+	onDurationChange: (v: number) => void;
+	onStart: () => void;
+	isStarting: boolean;
+}) {
+	return (
+		<div className="space-y-3">
+			<div className="flex items-center gap-3">
+				<label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={allowAnonymous}
+						onChange={(e) => onAllowAnonymousChange(e.target.checked)}
+						className="rounded border-slate-600"
+					/>
+					Allow anonymous guests
+				</label>
+			</div>
+			<div className="flex items-center gap-2">
+				<label className="text-xs text-slate-400">
+					Duration:
+					<select
+						value={duration}
+						onChange={(e) => onDurationChange(Number(e.target.value))}
+						className="ml-2 h-8 rounded-lg bg-slate-950 border border-slate-700 text-xs px-2"
+					>
+						<option value={30}>30 minutes</option>
+						<option value={60}>1 hour</option>
+						<option value={120}>2 hours</option>
+						<option value={240}>4 hours</option>
+					</select>
+				</label>
+			</div>
+			<button
+				type="button"
+				onClick={onStart}
+				disabled={isStarting}
+				className="h-9 w-full rounded-lg bg-amber-400 text-slate-900 text-sm font-semibold disabled:opacity-60"
+			>
+				{isStarting ? "Starting..." : "Start Live Session"}
+			</button>
+		</div>
+	);
+}
+
+function ActiveSessionView({
+	session,
+	participants,
+	countdown,
+	isHost,
+	currentUserId,
+	onEndSession,
+	isEndingSession,
+	onPromoteParticipant,
+	onCopyCode,
+	onCopyJoinLink,
+}: {
+	session: BoardSession;
+	participants: SessionParticipant[];
+	countdown: string;
+	isHost: boolean;
+	currentUserId: string;
+	onEndSession: () => void;
+	isEndingSession: boolean;
+	onPromoteParticipant?: (userId: string, role: "editor" | "viewer") => void;
+	onCopyCode: () => void;
+	onCopyJoinLink: () => void;
+}) {
+	const [codeCopied, setCodeCopied] = useState(false);
+	const [linkCopied, setLinkCopied] = useState(false);
+
+	return (
+		<div className="space-y-3">
+			{/* Code display */}
+			<div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-center">
+				<p className="text-3xl font-mono font-bold text-amber-300 tracking-[0.4em]">
+					{session.code}
+				</p>
+				<p className="text-xs text-slate-400 mt-1">
+					{countdown} remaining
+					{session.allowAnonymous ? " \u00b7 Anonymous allowed" : ""}
+				</p>
+			</div>
+
+			{/* Actions */}
+			<div className="flex gap-2">
+				<button
+					type="button"
+					onClick={() => {
+						onCopyCode();
+						setCodeCopied(true);
+						setTimeout(() => setCodeCopied(false), 2000);
+					}}
+					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-slate-600 text-xs text-slate-200 hover:bg-slate-800"
+				>
+					<Copy className="w-3 h-3" />
+					{codeCopied ? "Copied!" : "Copy Code"}
+				</button>
+				<button
+					type="button"
+					onClick={() => {
+						onCopyJoinLink();
+						setLinkCopied(true);
+						setTimeout(() => setLinkCopied(false), 2000);
+					}}
+					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-slate-600 text-xs text-slate-200 hover:bg-slate-800"
+				>
+					<Copy className="w-3 h-3" />
+					{linkCopied ? "Copied!" : "Copy Join Link"}
+				</button>
+			</div>
+
+			{/* Participants */}
+			{participants.length > 0 ? (
+				<div>
+					<p className="text-xs text-slate-400 mb-2">
+						Participants ({participants.length})
+					</p>
+					<div className="space-y-1">
+						{participants.map((p) => (
+							<div
+								key={p.id}
+								className="flex items-center justify-between gap-2 rounded border border-slate-700/50 px-2 py-1.5 text-xs"
+							>
+								<div className="min-w-0">
+									<span className="text-slate-200 truncate">
+										{p.displayName || p.userId.slice(0, 8)}
+									</span>
+									{p.isAnonymous ? (
+										<span className="ml-1.5 rounded-full bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-400">
+											guest
+										</span>
+									) : null}
+									{p.userId === currentUserId ? (
+										<span className="ml-1 text-slate-500">(you)</span>
+									) : null}
+								</div>
+								{isHost &&
+								p.userId !== currentUserId &&
+								onPromoteParticipant ? (
+									<select
+										value={p.role}
+										onChange={(e) =>
+											onPromoteParticipant(
+												p.userId,
+												e.target.value === "editor" ? "editor" : "viewer",
+											)
+										}
+										className="h-6 rounded border border-slate-700 bg-slate-900 px-1.5 text-[11px] text-slate-200"
+									>
+										<option value="viewer">viewer</option>
+										<option value="editor">editor</option>
+									</select>
+								) : (
+									<span
+										className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${roleBadgeClassName(p.role)}`}
+									>
+										{p.role}
+									</span>
+								)}
+							</div>
+						))}
+					</div>
+				</div>
+			) : null}
+
+			{/* End session */}
+			{isHost ? (
+				<button
+					type="button"
+					onClick={onEndSession}
+					disabled={isEndingSession}
+					className="h-9 w-full rounded-lg border border-rose-600/70 text-sm text-rose-300 hover:bg-rose-950/40 disabled:opacity-60"
+				>
+					{isEndingSession ? "Ending..." : "End Session"}
+				</button>
+			) : null}
+		</div>
 	);
 }

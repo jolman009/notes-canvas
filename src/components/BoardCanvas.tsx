@@ -1,4 +1,4 @@
-import { PanelBottomOpen } from "lucide-react";
+import { Copy, PanelBottomOpen } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CanvasToolbar from "@/components/CanvasToolbar";
 import Inspector from "@/components/Inspector";
@@ -23,6 +23,12 @@ type RemoteActivity = {
 	timestamp: number;
 };
 
+type SessionBannerInfo = {
+	code: string;
+	participantCount: number;
+	expiresAt: string;
+};
+
 type BoardCanvasProps = {
 	notes: Note[];
 	onNotesChange: (notes: Note[]) => void;
@@ -34,11 +40,82 @@ type BoardCanvasProps = {
 		noteId: string | null,
 		activity: "editing" | "dragging" | "idle",
 	) => void;
+	sessionBanner?: SessionBannerInfo | null;
 };
 
 const ZOOM_FACTOR = 1.1;
 const GRID_SIZE = 28;
 const NUDGE_PX = 10;
+
+function useCountdown(expiresAt: string) {
+	const [remaining, setRemaining] = useState("");
+	useEffect(() => {
+		const update = () => {
+			const diff = new Date(expiresAt).getTime() - Date.now();
+			if (diff <= 0) {
+				setRemaining("Expired");
+				return;
+			}
+			const h = Math.floor(diff / 3_600_000);
+			const m = Math.floor((diff % 3_600_000) / 60_000);
+			const s = Math.floor((diff % 60_000) / 1000);
+			setRemaining(h > 0 ? `${h}h ${m}m` : `${m}m ${s}s`);
+		};
+		update();
+		const timer = setInterval(update, 1000);
+		return () => clearInterval(timer);
+	}, [expiresAt]);
+	return remaining;
+}
+
+function SessionBanner({
+	code,
+	participantCount,
+	expiresAt,
+}: {
+	code: string;
+	participantCount: number;
+	expiresAt: string;
+}) {
+	const remaining = useCountdown(expiresAt);
+	const [copied, setCopied] = useState(false);
+
+	const copyCode = async () => {
+		try {
+			await navigator.clipboard.writeText(code);
+			setCopied(true);
+			setTimeout(() => setCopied(false), 2000);
+		} catch {
+			// Clipboard not available
+		}
+	};
+
+	return (
+		<div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
+			<span className="flex items-center gap-1.5">
+				<span className="relative flex h-2 w-2">
+					<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+					<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+				</span>
+				<span className="font-mono font-bold text-amber-300 tracking-wider">
+					{code}
+				</span>
+			</span>
+			<span className="text-slate-400">
+				{participantCount} participant{participantCount !== 1 ? "s" : ""}
+			</span>
+			<span className="text-slate-400">{remaining}</span>
+			<button
+				type="button"
+				onClick={() => void copyCode()}
+				className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-xs text-amber-300 hover:bg-amber-500/20"
+			>
+				<Copy className="w-3 h-3" />
+				{copied ? "Copied!" : "Copy code"}
+			</button>
+		</div>
+	);
+}
 
 export default function BoardCanvas({
 	notes,
@@ -48,6 +125,7 @@ export default function BoardCanvas({
 	rightActions,
 	remoteActivityMap,
 	onBroadcastActivity,
+	sessionBanner,
 }: BoardCanvasProps) {
 	const [activeNoteId, setActiveNoteId] = useState<string | null>(null);
 	const [selectedNoteId, setSelectedNoteId] = useState<string | null>(null);
@@ -627,6 +705,14 @@ export default function BoardCanvas({
 					onCreateNote={createNote}
 					rightActions={rightActions}
 				/>
+
+				{sessionBanner ? (
+					<SessionBanner
+						code={sessionBanner.code}
+						participantCount={sessionBanner.participantCount}
+						expiresAt={sessionBanner.expiresAt}
+					/>
+				) : null}
 
 				<div className="grid flex-1 min-h-0 grid-cols-1 gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
 					{/* Desktop inspector */}

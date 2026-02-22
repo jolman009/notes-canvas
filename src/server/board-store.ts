@@ -3,6 +3,7 @@ import { sanitizeNotes, seedNotes } from "@/lib/notes";
 import {
 	enforceAcceptInviteRateLimit,
 	enforceCreateInviteRateLimit,
+	enforceCreateSessionRateLimit,
 } from "./invite-rate-limit";
 
 const SUPABASE_PROJECT_ID = process.env.SUPABASE_PROJECT_ID;
@@ -69,6 +70,28 @@ export type BoardSnapshot = {
 	revision: number;
 	updatedBy: string | null;
 	updatedAt: string | null;
+};
+
+export type BoardSession = {
+	id: string;
+	boardId: string;
+	hostUserId: string;
+	code: string;
+	allowAnonymous: boolean;
+	defaultRole: "viewer" | "editor";
+	expiresAt: string;
+	endedAt: string | null;
+	createdAt: string;
+};
+
+export type SessionParticipant = {
+	id: string;
+	sessionId: string;
+	userId: string;
+	displayName: string;
+	role: "viewer" | "editor";
+	isAnonymous: boolean;
+	joinedAt: string;
 };
 
 export async function listBoards(accessToken: string, userId: string) {
@@ -662,6 +685,276 @@ export async function acceptInvite(
 		}
 		throw error instanceof Error ? error : new Error("INVITE_ACCEPT_FAILED");
 	}
+}
+
+// ============================================================
+// Live Sessions
+// ============================================================
+
+const SESSION_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const SESSION_CODE_LENGTH = 6;
+
+function generateSessionCode(): string {
+	const values = new Uint8Array(SESSION_CODE_LENGTH);
+	crypto.getRandomValues(values);
+	let code = "";
+	for (let i = 0; i < SESSION_CODE_LENGTH; i++) {
+		code += SESSION_CODE_ALPHABET[values[i] % SESSION_CODE_ALPHABET.length];
+	}
+	return code;
+}
+
+export async function createBoardSession(
+	accessToken: string,
+	boardId: string,
+	hostUserId: string,
+	allowAnonymous: boolean,
+	durationMinutes: number,
+): Promise<BoardSession> {
+	enforceCreateSessionRateLimit(hostUserId);
+	const expiresAt = new Date(
+		Date.now() + durationMinutes * 60 * 1000,
+	).toISOString();
+
+	// Retry code generation up to 5 times for collision avoidance
+	for (let attempt = 0; attempt < 5; attempt++) {
+		const code = generateSessionCode();
+		try {
+			const rows = await restFetch<
+				Array<{
+					id: string;
+					board_id: string;
+					host_user_id: string;
+					code: string;
+					allow_anonymous: boolean;
+					default_role: string;
+					expires_at: string;
+					ended_at: string | null;
+					created_at: string;
+				}>
+			>(
+				"/rest/v1/board_sessions?select=id,board_id,host_user_id,code,allow_anonymous,default_role,expires_at,ended_at,created_at",
+				{
+					method: "POST",
+					accessToken,
+					body: [
+						{
+							board_id: boardId,
+							host_user_id: hostUserId,
+							code,
+							allow_anonymous: allowAnonymous,
+							default_role: "viewer",
+							expires_at: expiresAt,
+						},
+					],
+					prefer: "return=representation",
+				},
+			);
+			const row = rows[0];
+			if (!row) {
+				throw new Error("Session creation returned no data.");
+			}
+			return {
+				id: row.id,
+				boardId: row.board_id,
+				hostUserId: row.host_user_id,
+				code: row.code,
+				allowAnonymous: row.allow_anonymous,
+				defaultRole:
+					normalizeRole(row.default_role) === "editor" ? "editor" : "viewer",
+				expiresAt: row.expires_at,
+				endedAt: row.ended_at,
+				createdAt: row.created_at,
+			};
+		} catch (error) {
+			const message = error instanceof Error ? error.message : "";
+			// Unique constraint violation on code — retry
+			if (message.includes("duplicate key") || message.includes("23505")) {
+				continue;
+			}
+			// Unique constraint on active board — already has a session
+			if (message.includes("idx_board_sessions_active_board")) {
+				throw new Error("BOARD_ALREADY_HAS_ACTIVE_SESSION");
+			}
+			throw error;
+		}
+	}
+	throw new Error("Could not generate unique session code after 5 attempts.");
+}
+
+export async function joinBoardSession(
+	accessToken: string,
+	code: string,
+	displayName: string,
+): Promise<{ boardId: string; sessionId: string; status: string }> {
+	try {
+		const rows = await restFetch<
+			Array<{ board_id: string; session_id: string; status: string }>
+		>("/rest/v1/rpc/join_board_session", {
+			method: "POST",
+			accessToken,
+			body: {
+				session_code: code.toUpperCase().trim(),
+				guest_display_name: displayName.trim() || "Guest",
+			},
+		});
+		const result = rows[0];
+		if (!result?.board_id) {
+			throw new Error("SESSION_NOT_FOUND");
+		}
+		return {
+			boardId: result.board_id,
+			sessionId: result.session_id,
+			status: result.status,
+		};
+	} catch (error) {
+		const message = error instanceof Error ? error.message : "";
+		if (message.includes("SESSION_NOT_FOUND")) {
+			throw new Error("SESSION_NOT_FOUND");
+		}
+		if (message.includes("SESSION_NO_ANONYMOUS")) {
+			throw new Error("SESSION_NO_ANONYMOUS");
+		}
+		if (
+			message.includes("Could not find the function public.join_board_session")
+		) {
+			throw new Error(
+				"Live sessions backend not installed. Run supabase/phase8_live_sessions.sql in Supabase SQL Editor.",
+			);
+		}
+		throw error instanceof Error ? error : new Error("SESSION_JOIN_FAILED");
+	}
+}
+
+export async function endBoardSession(
+	accessToken: string,
+	sessionId: string,
+): Promise<void> {
+	try {
+		await restFetch<unknown>("/rest/v1/rpc/end_board_session", {
+			method: "POST",
+			accessToken,
+			body: {
+				target_session_id: sessionId,
+			},
+		});
+	} catch (error) {
+		const message = error instanceof Error ? error.message : "";
+		if (message.includes("NOT_SESSION_HOST")) {
+			throw new Error("NOT_SESSION_HOST");
+		}
+		if (message.includes("SESSION_NOT_FOUND")) {
+			throw new Error("SESSION_NOT_FOUND");
+		}
+		if (
+			message.includes("Could not find the function public.end_board_session")
+		) {
+			throw new Error(
+				"Live sessions backend not installed. Run supabase/phase8_live_sessions.sql in Supabase SQL Editor.",
+			);
+		}
+		throw error instanceof Error ? error : new Error("SESSION_END_FAILED");
+	}
+}
+
+export async function getActiveSession(
+	accessToken: string,
+	boardId: string,
+): Promise<BoardSession | null> {
+	const rows = await restFetch<
+		Array<{
+			id: string;
+			board_id: string;
+			host_user_id: string;
+			code: string;
+			allow_anonymous: boolean;
+			default_role: string;
+			expires_at: string;
+			ended_at: string | null;
+			created_at: string;
+		}>
+	>(
+		`/rest/v1/board_sessions?board_id=eq.${encodeURIComponent(boardId)}&ended_at=is.null&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=id,board_id,host_user_id,code,allow_anonymous,default_role,expires_at,ended_at,created_at&limit=1`,
+		{
+			method: "GET",
+			accessToken,
+		},
+	);
+	const row = rows[0];
+	if (!row) return null;
+	return {
+		id: row.id,
+		boardId: row.board_id,
+		hostUserId: row.host_user_id,
+		code: row.code,
+		allowAnonymous: row.allow_anonymous,
+		defaultRole:
+			normalizeRole(row.default_role) === "editor" ? "editor" : "viewer",
+		expiresAt: row.expires_at,
+		endedAt: row.ended_at,
+		createdAt: row.created_at,
+	};
+}
+
+export async function listSessionParticipants(
+	accessToken: string,
+	sessionId: string,
+): Promise<SessionParticipant[]> {
+	const rows = await restFetch<
+		Array<{
+			id: string;
+			session_id: string;
+			user_id: string;
+			display_name: string;
+			role: string;
+			is_anonymous: boolean;
+			joined_at: string;
+		}>
+	>(
+		`/rest/v1/session_participants?session_id=eq.${encodeURIComponent(sessionId)}&select=id,session_id,user_id,display_name,role,is_anonymous,joined_at&order=joined_at.asc`,
+		{
+			method: "GET",
+			accessToken,
+		},
+	);
+	return rows.map((row) => ({
+		id: row.id,
+		sessionId: row.session_id,
+		userId: row.user_id,
+		displayName: row.display_name,
+		role: normalizeRole(row.role) === "editor" ? "editor" : "viewer",
+		isAnonymous: row.is_anonymous,
+		joinedAt: row.joined_at,
+	}));
+}
+
+export async function promoteSessionParticipant(
+	accessToken: string,
+	sessionId: string,
+	participantUserId: string,
+	boardId: string,
+	newRole: "editor" | "viewer",
+): Promise<void> {
+	// Update session_participants
+	await restFetch<Array<{ id: string }>>(
+		`/rest/v1/session_participants?session_id=eq.${encodeURIComponent(sessionId)}&user_id=eq.${encodeURIComponent(participantUserId)}&select=id`,
+		{
+			method: "PATCH",
+			accessToken,
+			body: { role: newRole },
+			prefer: "return=representation",
+		},
+	);
+	// Also update board_members role
+	await restFetch<Array<{ user_id: string }>>(
+		`/rest/v1/board_members?board_id=eq.${encodeURIComponent(boardId)}&user_id=eq.${encodeURIComponent(participantUserId)}&select=user_id`,
+		{
+			method: "PATCH",
+			accessToken,
+			body: { role: newRole },
+			prefer: "return=representation",
+		},
+	);
 }
 
 function normalizeRole(value: string): "owner" | "editor" | "viewer" {

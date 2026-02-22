@@ -7,6 +7,7 @@ type BoardHeaderActionsProps = {
 	activeEditorCount?: number;
 	onSettingsOpen: () => void;
 	onLogout: () => void;
+	hasActiveSession?: boolean;
 };
 
 export default function BoardHeaderActions({
@@ -15,6 +16,7 @@ export default function BoardHeaderActions({
 	activeEditorCount = 0,
 	onSettingsOpen,
 	onLogout,
+	hasActiveSession = false,
 }: BoardHeaderActionsProps) {
 	const statusDotColor =
 		realtimeStatus === "connected"
@@ -49,6 +51,15 @@ export default function BoardHeaderActions({
 					<span className="text-amber-300">({activeEditorCount} editing)</span>
 				) : null}
 			</span>
+			{hasActiveSession ? (
+				<span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 uppercase tracking-wider">
+					<span className="relative flex h-2 w-2">
+						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
+						<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+					</span>
+					Live
+				</span>
+			) : null}
 			<button
 				type="button"
 				onClick={onSettingsOpen}

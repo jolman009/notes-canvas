@@ -11,6 +11,7 @@ type AuthResult =
 					id: string;
 					email: string;
 					name?: string;
+					isAnonymous?: boolean;
 				};
 			};
 			message?: string;
@@ -173,6 +174,78 @@ function extractUserName(metadata?: { full_name?: string; name?: string }) {
 	}
 	return metadata.full_name || metadata.name || undefined;
 }
+
+export const signInAnonymouslyServer = createServerFn({ method: "POST" })
+	.inputValidator((input: { displayName?: string }) => ({
+		displayName: String(input.displayName || "Guest").trim(),
+	}))
+	.handler(async ({ data }) => {
+		if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+			return {
+				ok: false as const,
+				message: "Supabase auth is not configured on the server.",
+			} as AuthResult;
+		}
+
+		const response = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+			method: "POST",
+			headers: {
+				apikey: SUPABASE_ANON_KEY,
+				Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({}),
+		});
+
+		const body = (await response.json().catch(() => ({}))) as {
+			access_token?: string;
+			refresh_token?: string;
+			expires_in?: number;
+			user?: {
+				id?: string;
+				email?: string;
+				is_anonymous?: boolean;
+			};
+			msg?: string;
+			error_description?: string;
+			error?: string;
+		};
+
+		if (!response.ok) {
+			return {
+				ok: false,
+				message:
+					body.msg ||
+					body.error_description ||
+					body.error ||
+					`Anonymous auth failed with status ${response.status}.`,
+			} as AuthResult;
+		}
+
+		if (!body.access_token || !body.refresh_token || !body.user?.id) {
+			return {
+				ok: false,
+				message: "Anonymous sign-in did not return a session.",
+			} as AuthResult;
+		}
+
+		await upsertUserProfile(body.access_token, body.user.id, data.displayName);
+
+		return {
+			ok: true,
+			session: {
+				accessToken: body.access_token,
+				refreshToken: body.refresh_token,
+				expiresAt: Date.now() + (body.expires_in || 3600) * 1000,
+				user: {
+					id: body.user.id,
+					email: body.user.email || "",
+					name: data.displayName,
+					isAnonymous: true,
+				},
+			},
+		} as AuthResult;
+	});
 
 async function upsertUserProfile(
 	accessToken: string,

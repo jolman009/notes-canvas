@@ -6,6 +6,7 @@ export type AuthSession = {
 		id: string;
 		email: string;
 		name?: string;
+		isAnonymous?: boolean;
 	};
 };
 
@@ -57,4 +58,8 @@ export function isSessionValid(session: AuthSession | null) {
 		return false;
 	}
 	return session.expiresAt > Date.now();
+}
+
+export function isAnonymousSession(session: AuthSession | null) {
+	return Boolean(session?.user.isAnonymous);
 }

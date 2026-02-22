@@ -11,6 +11,7 @@ import {
 	type AuthSession,
 	clearStoredSession,
 	getStoredSession,
+	isAnonymousSession,
 	isSessionValid,
 } from "@/lib/auth-session";
 import {
@@ -63,6 +64,28 @@ type BoardMemberSummary = {
 	role: "owner" | "editor" | "viewer";
 	createdAt: string;
 	displayName: string | null;
+};
+
+type BoardSession = {
+	id: string;
+	boardId: string;
+	hostUserId: string;
+	code: string;
+	allowAnonymous: boolean;
+	defaultRole: "viewer" | "editor";
+	expiresAt: string;
+	endedAt: string | null;
+	createdAt: string;
+};
+
+type SessionParticipant = {
+	id: string;
+	sessionId: string;
+	userId: string;
+	displayName: string;
+	role: "viewer" | "editor";
+	isAnonymous: boolean;
+	joinedAt: string;
 };
 
 const PRESENCE_HEARTBEAT_MS = 20_000;
@@ -607,6 +630,198 @@ const transferOwnershipServer = createServerFn({ method: "POST" })
 		}
 	});
 
+// ============================================================
+// Live Session server functions
+// ============================================================
+
+const createSessionServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: {
+			userId: string;
+			accessToken: string;
+			boardId: string;
+			allowAnonymous: boolean;
+			durationMinutes: number;
+		}) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			boardId: String(input.boardId || "").trim(),
+			allowAnonymous: Boolean(input.allowAnonymous),
+			durationMinutes:
+				typeof input.durationMinutes === "number" && input.durationMinutes > 0
+					? Math.min(input.durationMinutes, 480)
+					: 60,
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return {
+				ok: false as const,
+				session: null as BoardSession | null,
+				message: "Invalid session.",
+			};
+		}
+		try {
+			const store = await import("@/server/board-store");
+			const session = await store.createBoardSession(
+				data.accessToken,
+				data.boardId,
+				verifiedUser.id,
+				data.allowAnonymous,
+				data.durationMinutes,
+			);
+			return {
+				ok: true as const,
+				session: session as BoardSession,
+				message: "",
+			};
+		} catch (error) {
+			const message = error instanceof Error ? error.message : "";
+			if (message.includes("BOARD_ALREADY_HAS_ACTIVE_SESSION")) {
+				return {
+					ok: false as const,
+					session: null as BoardSession | null,
+					message: "This board already has an active session.",
+				};
+			}
+			if (message.includes("RATE_LIMITED")) {
+				return {
+					ok: false as const,
+					session: null as BoardSession | null,
+					message: "Rate limit reached. Wait and try again.",
+				};
+			}
+			return {
+				ok: false as const,
+				session: null as BoardSession | null,
+				message: message || "Failed to create session.",
+			};
+		}
+	});
+
+const endSessionServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: { userId: string; accessToken: string; sessionId: string }) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			sessionId: String(input.sessionId || "").trim(),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, message: "Invalid session." };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			await store.endBoardSession(data.accessToken, data.sessionId);
+			return { ok: true as const, message: "" };
+		} catch (error) {
+			return {
+				ok: false as const,
+				message:
+					error instanceof Error ? error.message : "Failed to end session.",
+			};
+		}
+	});
+
+const getActiveSessionServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: { userId: string; accessToken: string; boardId: string }) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			boardId: String(input.boardId || "").trim(),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, session: null as BoardSession | null };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			const session = await store.getActiveSession(
+				data.accessToken,
+				data.boardId,
+			);
+			return { ok: true as const, session: session as BoardSession | null };
+		} catch {
+			return { ok: false as const, session: null as BoardSession | null };
+		}
+	});
+
+const listSessionParticipantsServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: { userId: string; accessToken: string; sessionId: string }) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			sessionId: String(input.sessionId || "").trim(),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, participants: [] as SessionParticipant[] };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			const participants = await store.listSessionParticipants(
+				data.accessToken,
+				data.sessionId,
+			);
+			return {
+				ok: true as const,
+				participants: participants as SessionParticipant[],
+			};
+		} catch {
+			return { ok: false as const, participants: [] as SessionParticipant[] };
+		}
+	});
+
+const promoteParticipantServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: {
+			userId: string;
+			accessToken: string;
+			sessionId: string;
+			participantUserId: string;
+			boardId: string;
+			newRole: "editor" | "viewer";
+		}) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			sessionId: String(input.sessionId || "").trim(),
+			participantUserId: String(input.participantUserId || "").trim(),
+			boardId: String(input.boardId || "").trim(),
+			newRole: input.newRole === "editor" ? "editor" : "viewer",
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			await store.promoteSessionParticipant(
+				data.accessToken,
+				data.sessionId,
+				data.participantUserId,
+				data.boardId,
+				data.newRole,
+			);
+			return { ok: true as const };
+		} catch {
+			return { ok: false as const };
+		}
+	});
+
 export const Route = createFileRoute("/board/$boardId")({
 	loader: () => seedNotes,
 	component: BoardRoute,
@@ -663,6 +878,12 @@ function BoardRoute() {
 		"unconfigured" | "connecting" | "connected" | "error"
 	>("unconfigured");
 	const [settingsOpen, setSettingsOpen] = useState(false);
+	const [activeSession, setActiveSession] = useState<BoardSession | null>(null);
+	const [sessionParticipants, setSessionParticipants] = useState<
+		SessionParticipant[]
+	>([]);
+	const [isStartingSession, setIsStartingSession] = useState(false);
+	const [isEndingSession, setIsEndingSession] = useState(false);
 	const hasInitializedRef = useRef(false);
 	const suppressNextSaveRef = useRef(false);
 	const revisionRef = useRef(0);
@@ -829,6 +1050,36 @@ function BoardRoute() {
 			}
 		} else {
 			setActiveInvites([]);
+		}
+
+		// Fetch active session
+		try {
+			const sessionResult = await getActiveSessionServer({
+				data: {
+					userId: session.user.id,
+					accessToken: session.accessToken,
+					boardId,
+				},
+			});
+			if (sessionResult.ok) {
+				setActiveSession(sessionResult.session);
+				if (sessionResult.session) {
+					const partResult = await listSessionParticipantsServer({
+						data: {
+							userId: session.user.id,
+							accessToken: session.accessToken,
+							sessionId: sessionResult.session.id,
+						},
+					});
+					if (partResult.ok) {
+						setSessionParticipants(partResult.participants);
+					}
+				} else {
+					setSessionParticipants([]);
+				}
+			}
+		} catch {
+			// Session tables may not exist yet
 		}
 	}, [boardId, session]);
 
@@ -1208,6 +1459,93 @@ function BoardRoute() {
 						},
 					)
 					.on(
+						"postgres_changes",
+						{
+							event: "*",
+							schema: "public",
+							table: "board_sessions",
+							filter: `board_id=eq.${boardId}`,
+						},
+						(payload: {
+							eventType: string;
+							new?: { ended_at?: string | null };
+						}) => {
+							// Session created, updated, or ended
+							if (payload.eventType === "UPDATE" && payload.new?.ended_at) {
+								// Session was ended
+								setActiveSession((prev) => {
+									if (!prev) return prev;
+									const isHost = prev.hostUserId === session.user.id;
+									if (isHost) {
+										// Host already gets the toast from endSession handler
+									} else if (isAnonymousSession(session)) {
+										addToast("warning", "Session ended. Access revoked.");
+										void navigate({ to: "/join" });
+									} else {
+										addToast("info", "Live session has ended.");
+										void navigate({ to: "/boards" });
+									}
+									return null;
+								});
+								setSessionParticipants([]);
+							} else {
+								// Refresh session state
+								void (async () => {
+									try {
+										const result = await getActiveSessionServer({
+											data: {
+												userId: session.user.id,
+												accessToken: session.accessToken,
+												boardId,
+											},
+										});
+										if (result.ok) {
+											setActiveSession(result.session);
+										}
+									} catch {
+										// Ignore
+									}
+								})();
+							}
+						},
+					)
+					.on(
+						"postgres_changes",
+						{
+							event: "INSERT",
+							schema: "public",
+							table: "session_participants",
+						},
+						() => {
+							// Refresh participants when someone joins
+							void (async () => {
+								try {
+									const sessionResult = await getActiveSessionServer({
+										data: {
+											userId: session.user.id,
+											accessToken: session.accessToken,
+											boardId,
+										},
+									});
+									if (sessionResult.ok && sessionResult.session) {
+										const partResult = await listSessionParticipantsServer({
+											data: {
+												userId: session.user.id,
+												accessToken: session.accessToken,
+												sessionId: sessionResult.session.id,
+											},
+										});
+										if (partResult.ok) {
+											setSessionParticipants(partResult.participants);
+										}
+									}
+								} catch {
+									// Ignore
+								}
+							})();
+						},
+					)
+					.on(
 						"broadcast",
 						{ event: "editing" },
 						(payload: {
@@ -1384,6 +1722,7 @@ function BoardRoute() {
 		reloadLatestSnapshot,
 		realtimeConfig,
 		addToast,
+		navigate,
 	]);
 
 	const refreshMembers = useCallback(async () => {
@@ -1732,6 +2071,124 @@ function BoardRoute() {
 		setInviteMessage(`Invite cleanup complete (${result.removed} removed).`);
 	};
 
+	// ============================================================
+	// Live Session handlers
+	// ============================================================
+
+	const startSession = async (
+		allowAnonymous: boolean,
+		durationMinutes: number,
+	) => {
+		if (!session || !boardAccess.canEdit) return;
+		setIsStartingSession(true);
+		try {
+			const result = await createSessionServer({
+				data: {
+					userId: session.user.id,
+					accessToken: session.accessToken,
+					boardId,
+					allowAnonymous,
+					durationMinutes,
+				},
+			});
+			if (result.ok && result.session) {
+				setActiveSession(result.session);
+				addToast(
+					"success",
+					`Live session started! Code: ${result.session.code}`,
+				);
+			} else {
+				addToast("error", result.message || "Could not start session.");
+			}
+		} catch {
+			addToast("error", "Failed to start session.");
+		} finally {
+			setIsStartingSession(false);
+		}
+	};
+
+	const endSession = async () => {
+		if (!session || !activeSession) return;
+		setIsEndingSession(true);
+		try {
+			const result = await endSessionServer({
+				data: {
+					userId: session.user.id,
+					accessToken: session.accessToken,
+					sessionId: activeSession.id,
+				},
+			});
+			if (result.ok) {
+				const count = sessionParticipants.length;
+				setActiveSession(null);
+				setSessionParticipants([]);
+				addToast(
+					"success",
+					`Session ended. ${count} guest access${count !== 1 ? "es" : ""} revoked.`,
+				);
+				await refreshMembers();
+			} else {
+				addToast("error", result.message || "Could not end session.");
+			}
+		} catch {
+			addToast("error", "Failed to end session.");
+		} finally {
+			setIsEndingSession(false);
+		}
+	};
+
+	const promoteParticipant = async (
+		participantUserId: string,
+		newRole: "editor" | "viewer",
+	) => {
+		if (!session || !activeSession) return;
+		const result = await promoteParticipantServer({
+			data: {
+				userId: session.user.id,
+				accessToken: session.accessToken,
+				sessionId: activeSession.id,
+				participantUserId,
+				boardId,
+				newRole,
+			},
+		});
+		if (result.ok) {
+			setSessionParticipants((prev) =>
+				prev.map((p) =>
+					p.userId === participantUserId ? { ...p, role: newRole } : p,
+				),
+			);
+			addToast("success", `Participant role updated to ${newRole}.`);
+		} else {
+			addToast("error", "Could not update participant role.");
+		}
+	};
+
+	// Session expiry timer
+	useEffect(() => {
+		if (!activeSession) return;
+		const checkExpiry = () => {
+			const remaining =
+				new Date(activeSession.expiresAt).getTime() - Date.now();
+			if (remaining <= 0) {
+				setActiveSession(null);
+				setSessionParticipants([]);
+				if (activeSession.hostUserId === session?.user.id) {
+					addToast("warning", "Live session expired. Guest access revoked.");
+					void refreshMembers();
+				} else if (isAnonymousSession(session)) {
+					addToast("warning", "Session expired. Access revoked.");
+					void navigate({ to: "/join" });
+				} else {
+					addToast("info", "Live session has ended.");
+					void navigate({ to: "/boards" });
+				}
+			}
+		};
+		const timer = setInterval(checkExpiry, 5000);
+		return () => clearInterval(timer);
+	}, [activeSession, session, addToast, navigate, refreshMembers]);
+
 	const retryBoardBootstrap = async () => {
 		if (!session) {
 			return;
@@ -1815,7 +2272,17 @@ function BoardRoute() {
 							clearStoredSession();
 							void navigate({ to: "/login" });
 						}}
+						hasActiveSession={activeSession !== null}
 					/>
+				}
+				sessionBanner={
+					activeSession
+						? {
+								code: activeSession.code,
+								participantCount: sessionParticipants.length,
+								expiresAt: activeSession.expiresAt,
+							}
+						: null
 				}
 			/>
 			<BoardSettingsDrawer
@@ -1862,6 +2329,17 @@ function BoardRoute() {
 				conflictCount={conflictCount}
 				syncFailureCount={syncFailureCount}
 				realtimeStatus={realtimeStatus}
+				activeSession={activeSession}
+				sessionParticipants={sessionParticipants}
+				onStartSession={(allowAnonymous, durationMinutes) =>
+					void startSession(allowAnonymous, durationMinutes)
+				}
+				isStartingSession={isStartingSession}
+				onEndSession={() => void endSession()}
+				isEndingSession={isEndingSession}
+				onPromoteParticipant={(userId, role) =>
+					void promoteParticipant(userId, role)
+				}
 			/>
 		</div>
 	);
