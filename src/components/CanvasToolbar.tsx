@@ -1,6 +1,9 @@
-import { Plus, Search } from "lucide-react";
+import { Download, LayoutGrid, Plus, Search } from "lucide-react";
 import { useRef, useState } from "react";
+import { TIDY_MODE_LABELS, type TidyMode } from "@/lib/layout";
 import { NOTE_COLOR_LABELS, NOTE_COLORS } from "@/lib/notes";
+
+const TIDY_MODES: TidyMode[] = ["grid", "color", "tag"];
 
 type CanvasToolbarProps = {
 	title: string;
@@ -15,6 +18,8 @@ type CanvasToolbarProps = {
 	onTagFilterChange: (value: string) => void;
 	tags: string[];
 	onCreateNote: () => void;
+	onTidy?: (mode: TidyMode) => void;
+	onExportCsv?: () => void;
 	rightActions?: React.ReactNode;
 };
 
@@ -31,9 +36,14 @@ export default function CanvasToolbar({
 	onTagFilterChange,
 	tags,
 	onCreateNote,
+	onTidy,
+	onExportCsv,
 	rightActions,
 }: CanvasToolbarProps) {
 	const [colorDropdownOpen, setColorDropdownOpen] = useState(false);
+	const [tidyMenuOpen, setTidyMenuOpen] = useState(false);
+	const secondaryButtonClass =
+		"inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:hover:bg-transparent";
 	const colorDropdownRef = useRef<HTMLDivElement>(null);
 
 	return (
@@ -45,7 +55,7 @@ export default function CanvasToolbar({
 						Showing {filteredCount} of {totalCount} notes
 					</p>
 				</div>
-				<div className="flex items-center gap-3">
+				<div className="flex items-center gap-3 flex-wrap">
 					<span
 						className={`text-xs font-medium px-2 py-1 rounded border ${
 							syncState === "saved"
@@ -72,6 +82,69 @@ export default function CanvasToolbar({
 						<Plus className="w-4 h-4" />
 						Add note
 					</button>
+					{onTidy ? (
+						<div className="relative">
+							<button
+								type="button"
+								onClick={() => setTidyMenuOpen(!tidyMenuOpen)}
+								disabled={totalCount === 0}
+								aria-label="Tidy notes"
+								aria-expanded={tidyMenuOpen}
+								aria-haspopup="menu"
+								className={secondaryButtonClass}
+							>
+								<LayoutGrid className="w-4 h-4" />
+								<span className="hidden sm:inline">Tidy</span>
+							</button>
+							{tidyMenuOpen ? (
+								<>
+									<button
+										type="button"
+										tabIndex={-1}
+										aria-label="Close tidy menu"
+										className="fixed inset-0 z-30 cursor-default"
+										onClick={() => setTidyMenuOpen(false)}
+									/>
+									<div
+										role="menu"
+										aria-label="Tidy options"
+										onKeyDown={(e) => {
+											if (e.key === "Escape") setTidyMenuOpen(false);
+										}}
+										className="absolute top-full right-0 mt-1 w-48 rounded-lg bg-slate-900 border border-slate-700 shadow-xl z-40 py-1"
+									>
+										{TIDY_MODES.map((mode) => (
+											<button
+												key={mode}
+												type="button"
+												role="menuitem"
+												onClick={() => {
+													setTidyMenuOpen(false);
+													onTidy(mode);
+												}}
+												className="w-full px-3 py-2 text-sm text-left text-slate-300 hover:bg-slate-800"
+											>
+												{TIDY_MODE_LABELS[mode]}
+											</button>
+										))}
+									</div>
+								</>
+							) : null}
+						</div>
+					) : null}
+					{onExportCsv ? (
+						<button
+							type="button"
+							onClick={onExportCsv}
+							disabled={totalCount === 0}
+							aria-label="Export notes as a spreadsheet file"
+							title="Download all notes as a CSV file for Excel or Google Sheets"
+							className={secondaryButtonClass}
+						>
+							<Download className="w-4 h-4" />
+							<span className="hidden sm:inline">Export</span>
+						</button>
+					) : null}
 					{rightActions}
 				</div>
 			</div>

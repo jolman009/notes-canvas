@@ -1,10 +1,19 @@
-import { Copy, PanelBottomOpen } from "lucide-react";
+import { Copy, PanelBottomOpen, Presentation } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CanvasToolbar from "@/components/CanvasToolbar";
 import Inspector from "@/components/Inspector";
 import NoteCard from "@/components/NoteCard";
+import PresenterView from "@/components/PresenterView";
+import { useToast } from "@/components/Toast";
 import ZoomControls, { MAX_ZOOM, MIN_ZOOM } from "@/components/ZoomControls";
 import { readImageFile } from "@/lib/canvas-helpers";
+import { downloadCsv, notesToCsv, toExportFileName } from "@/lib/export";
+import {
+	restoreNotePositions,
+	TIDY_MODE_LABELS,
+	type TidyMode,
+	tidyNotes,
+} from "@/lib/layout";
 import {
 	clamp,
 	DEFAULT_NOTE_HEIGHT,
@@ -72,13 +81,17 @@ function SessionBanner({
 	code,
 	participantCount,
 	expiresAt,
+	boardTitle,
 }: {
 	code: string;
 	participantCount: number;
 	expiresAt: string;
+	boardTitle: string;
 }) {
 	const remaining = useCountdown(expiresAt);
 	const [copied, setCopied] = useState(false);
+	const [presenterOpen, setPresenterOpen] = useState(false);
+	const closePresenter = useCallback(() => setPresenterOpen(false), []);
 
 	const copyCode = async () => {
 		try {
@@ -113,6 +126,22 @@ function SessionBanner({
 				<Copy className="w-3 h-3" />
 				{copied ? "Copied!" : "Copy code"}
 			</button>
+			<button
+				type="button"
+				onClick={() => setPresenterOpen(true)}
+				className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-xs text-amber-300 hover:bg-amber-500/20"
+			>
+				<Presentation className="w-3 h-3" />
+				Show join screen
+			</button>
+			<PresenterView
+				open={presenterOpen}
+				code={code}
+				participantCount={participantCount}
+				remaining={remaining}
+				boardTitle={boardTitle}
+				onClose={closePresenter}
+			/>
 		</div>
 	);
 }
@@ -132,6 +161,11 @@ export default function BoardCanvas({
 	const [query, setQuery] = useState("");
 	const [colorFilter, setColorFilter] = useState("all");
 	const [tagFilter, setTagFilter] = useState("all");
+	const { addToast, removeToast } = useToast();
+	// Always points at the newest notes, so "Undo" in a toast does not
+	// overwrite edits made after the toast appeared.
+	const notesRef = useRef(notes);
+	notesRef.current = notes;
 	const [zoom, setZoom] = useState(1);
 	const [panX, setPanX] = useState(0);
 	const [panY, setPanY] = useState(0);
@@ -687,6 +721,43 @@ export default function BoardCanvas({
 		setPanY(0);
 	};
 
+	const handleTidy = (mode: TidyMode) => {
+		if (notes.length === 0) {
+			return;
+		}
+		const before = notes;
+		const tidied = tidyNotes(notes, mode);
+		onNotesChange(tidied);
+		// Zoom out just enough that every column fits across the board.
+		const layoutWidth =
+			Math.max(...tidied.map((note) => note.x + note.width)) + 40;
+		const boardWidth = boardRef.current?.clientWidth ?? layoutWidth;
+		setZoom(clamp(boardWidth / layoutWidth, MIN_ZOOM, 1));
+		setPanX(0);
+		setPanY(0);
+		const toastId = addToast("success", `${TIDY_MODE_LABELS[mode]}: done.`, [
+			{
+				label: "Undo",
+				onClick: () => {
+					onNotesChange(restoreNotePositions(notesRef.current, before));
+					removeToast(toastId);
+				},
+			},
+		]);
+	};
+
+	const handleExportCsv = () => {
+		try {
+			downloadCsv(toExportFileName(title), notesToCsv(notes));
+			addToast(
+				"success",
+				`Saved ${notes.length} note${notes.length === 1 ? "" : "s"} as a spreadsheet file.`,
+			);
+		} catch {
+			addToast("error", "Could not create the file. Please try again.");
+		}
+	};
+
 	return (
 		<main className="h-[calc(100vh-4rem)] bg-slate-950 text-slate-100">
 			<section className="h-full p-4 md:p-6 flex flex-col gap-4">
@@ -703,6 +774,8 @@ export default function BoardCanvas({
 					onTagFilterChange={setTagFilter}
 					tags={tags}
 					onCreateNote={createNote}
+					onTidy={handleTidy}
+					onExportCsv={handleExportCsv}
 					rightActions={rightActions}
 				/>
 
@@ -711,6 +784,7 @@ export default function BoardCanvas({
 						code={sessionBanner.code}
 						participantCount={sessionBanner.participantCount}
 						expiresAt={sessionBanner.expiresAt}
+						boardTitle={title}
 					/>
 				) : null}
 
