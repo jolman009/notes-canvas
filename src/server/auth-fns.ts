@@ -271,3 +271,128 @@ async function upsertUserProfile(
 		// Non-critical: database trigger should handle profile creation
 	}
 }
+
+/**
+ * Tells the login page whether Google sign-in is switched on in Supabase,
+ * and if so, the address to send the browser to. When it is off the button
+ * stays hidden, so the app is safe to deploy before the dashboard setup.
+ */
+export const getGoogleSignInServer = createServerFn({ method: "POST" })
+	.inputValidator((input: { origin: string }) => ({
+		origin: String(input.origin || "").trim(),
+	}))
+	.handler(async ({ data }) => {
+		const disabled = { enabled: false as const, url: "" };
+		if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+			return disabled;
+		}
+		let origin: string;
+		try {
+			const parsed = new URL(data.origin);
+			if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+				return disabled;
+			}
+			origin = parsed.origin;
+		} catch {
+			return disabled;
+		}
+
+		try {
+			const response = await fetch(`${SUPABASE_URL}/auth/v1/settings`, {
+				headers: { apikey: SUPABASE_ANON_KEY },
+			});
+			if (!response.ok) {
+				return disabled;
+			}
+			const settings = (await response.json()) as {
+				external?: { google?: boolean };
+			};
+			if (!settings.external?.google) {
+				return disabled;
+			}
+		} catch {
+			return disabled;
+		}
+
+		const redirectTo = `${origin}/auth/callback`;
+		return {
+			enabled: true as const,
+			url: `${SUPABASE_URL}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`,
+		};
+	});
+
+/**
+ * Finishes a Google sign-in. The browser hands over the tokens Supabase put
+ * in the address bar; this checks them with Supabase and returns the same
+ * session shape the email login uses.
+ */
+export const completeOAuthSignInServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: {
+			accessToken: string;
+			refreshToken: string;
+			expiresInSeconds: number;
+		}) => ({
+			accessToken: String(input.accessToken || ""),
+			refreshToken: String(input.refreshToken || ""),
+			expiresInSeconds: Math.max(
+				60,
+				Math.min(86_400, Math.floor(Number(input.expiresInSeconds) || 3600)),
+			),
+		}),
+	)
+	.handler(async ({ data }): Promise<AuthResult> => {
+		if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+			return {
+				ok: false,
+				message: "Supabase auth is not configured on the server.",
+			};
+		}
+		if (!data.accessToken || !data.refreshToken) {
+			return {
+				ok: false,
+				message: "Sign-in did not finish. Please try again.",
+			};
+		}
+
+		const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+			headers: {
+				apikey: SUPABASE_ANON_KEY,
+				Authorization: `Bearer ${data.accessToken}`,
+			},
+		});
+		if (!response.ok) {
+			return {
+				ok: false,
+				message: "Google sign-in could not be verified. Please try again.",
+			};
+		}
+		const user = (await response.json().catch(() => ({}))) as {
+			id?: string;
+			email?: string;
+			user_metadata?: { full_name?: string; name?: string };
+		};
+		if (!user.id || !user.email) {
+			return {
+				ok: false,
+				message: "Google did not share an email address for this account.",
+			};
+		}
+
+		const name = extractUserName(user.user_metadata);
+		// Only set the display name when Google gave one, so a name the person
+		// already has is not replaced with a blank.
+		if (name) {
+			await upsertUserProfile(data.accessToken, user.id, name);
+		}
+
+		return {
+			ok: true,
+			session: {
+				accessToken: data.accessToken,
+				refreshToken: data.refreshToken,
+				expiresAt: Date.now() + data.expiresInSeconds * 1000,
+				user: { id: user.id, email: user.email, name },
+			},
+		};
+	});

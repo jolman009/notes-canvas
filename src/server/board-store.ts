@@ -82,7 +82,46 @@ export type BoardSession = {
 	expiresAt: string;
 	endedAt: string | null;
 	createdAt: string;
+	/** Question the host is showing to the room. Empty when there is none. */
+	prompt: string;
+	/** When the host's countdown reaches zero. Null when no timer is running. */
+	timerEndsAt: string | null;
 };
+
+type BoardSessionRow = {
+	id: string;
+	board_id: string;
+	host_user_id: string;
+	code: string;
+	allow_anonymous: boolean;
+	default_role: string;
+	expires_at: string;
+	ended_at: string | null;
+	created_at: string;
+	// Added by phase10_session_prompt_timer.sql. Missing until that script runs.
+	prompt?: string | null;
+	timer_ends_at?: string | null;
+};
+
+function toBoardSession(row: BoardSessionRow): BoardSession {
+	return {
+		id: row.id,
+		boardId: row.board_id,
+		hostUserId: row.host_user_id,
+		code: row.code,
+		allowAnonymous: row.allow_anonymous,
+		defaultRole:
+			normalizeRole(row.default_role) === "editor" ? "editor" : "viewer",
+		expiresAt: row.expires_at,
+		endedAt: row.ended_at,
+		createdAt: row.created_at,
+		prompt: typeof row.prompt === "string" ? row.prompt : "",
+		timerEndsAt:
+			typeof row.timer_ends_at === "string" ? row.timer_ends_at : null,
+	};
+}
+
+export const SESSION_PROMPT_MAX_LENGTH = 280;
 
 export type SessionParticipant = {
 	id: string;
@@ -746,20 +785,9 @@ export async function createBoardSession(
 	for (let attempt = 0; attempt < 5; attempt++) {
 		const code = generateSessionCode();
 		try {
-			const rows = await restFetch<
-				Array<{
-					id: string;
-					board_id: string;
-					host_user_id: string;
-					code: string;
-					allow_anonymous: boolean;
-					default_role: string;
-					expires_at: string;
-					ended_at: string | null;
-					created_at: string;
-				}>
-			>(
-				"/rest/v1/board_sessions?select=id,board_id,host_user_id,code,allow_anonymous,default_role,expires_at,ended_at,created_at",
+			const rows = await restFetch<Array<BoardSessionRow>>(
+				// select=* so this keeps working before and after the phase 10 script.
+				"/rest/v1/board_sessions?select=*",
 				{
 					method: "POST",
 					accessToken,
@@ -780,18 +808,7 @@ export async function createBoardSession(
 			if (!row) {
 				throw new Error("Session creation returned no data.");
 			}
-			return {
-				id: row.id,
-				boardId: row.board_id,
-				hostUserId: row.host_user_id,
-				code: row.code,
-				allowAnonymous: row.allow_anonymous,
-				defaultRole:
-					normalizeRole(row.default_role) === "editor" ? "editor" : "viewer",
-				expiresAt: row.expires_at,
-				endedAt: row.ended_at,
-				createdAt: row.created_at,
-			};
+			return toBoardSession(row);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "";
 			// Unique constraint violation on code — retry
@@ -887,20 +904,8 @@ export async function getActiveSession(
 	accessToken: string,
 	boardId: string,
 ): Promise<BoardSession | null> {
-	const rows = await restFetch<
-		Array<{
-			id: string;
-			board_id: string;
-			host_user_id: string;
-			code: string;
-			allow_anonymous: boolean;
-			default_role: string;
-			expires_at: string;
-			ended_at: string | null;
-			created_at: string;
-		}>
-	>(
-		`/rest/v1/board_sessions?board_id=eq.${encodeURIComponent(boardId)}&ended_at=is.null&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=id,board_id,host_user_id,code,allow_anonymous,default_role,expires_at,ended_at,created_at&limit=1`,
+	const rows = await restFetch<Array<BoardSessionRow>>(
+		`/rest/v1/board_sessions?board_id=eq.${encodeURIComponent(boardId)}&ended_at=is.null&expires_at=gt.${encodeURIComponent(new Date().toISOString())}&select=*&limit=1`,
 		{
 			method: "GET",
 			accessToken,
@@ -908,18 +913,63 @@ export async function getActiveSession(
 	);
 	const row = rows[0];
 	if (!row) return null;
-	return {
-		id: row.id,
-		boardId: row.board_id,
-		hostUserId: row.host_user_id,
-		code: row.code,
-		allowAnonymous: row.allow_anonymous,
-		defaultRole:
-			normalizeRole(row.default_role) === "editor" ? "editor" : "viewer",
-		expiresAt: row.expires_at,
-		endedAt: row.ended_at,
-		createdAt: row.created_at,
-	};
+	return toBoardSession(row);
+}
+
+const PHASE10_HINT =
+	"Prompt and timer are not installed yet. Run supabase/phase10_session_prompt_timer.sql in Supabase SQL Editor.";
+
+async function callSessionHostRpc(
+	accessToken: string,
+	rpcName: "set_session_prompt" | "set_session_timer",
+	body: Record<string, unknown>,
+) {
+	try {
+		await restFetch<unknown>(`/rest/v1/rpc/${rpcName}`, {
+			method: "POST",
+			accessToken,
+			body,
+		});
+	} catch (error) {
+		const message = error instanceof Error ? error.message : "";
+		if (message.includes("NOT_SESSION_HOST")) {
+			throw new Error("Only the session host can change this.");
+		}
+		if (message.includes("SESSION_NOT_FOUND")) {
+			throw new Error("This session has ended.");
+		}
+		if (message.includes(`Could not find the function public.${rpcName}`)) {
+			throw new Error(PHASE10_HINT);
+		}
+		throw error instanceof Error ? error : new Error("SESSION_UPDATE_FAILED");
+	}
+}
+
+/** Host sets the question shown to the room. An empty string clears it. */
+export async function setSessionPrompt(
+	accessToken: string,
+	sessionId: string,
+	prompt: string,
+): Promise<void> {
+	await callSessionHostRpc(accessToken, "set_session_prompt", {
+		target_session_id: sessionId,
+		new_prompt: prompt.trim().slice(0, SESSION_PROMPT_MAX_LENGTH),
+	});
+}
+
+/** Host starts a countdown of `durationSeconds`, or stops it with 0. */
+export async function setSessionTimer(
+	accessToken: string,
+	sessionId: string,
+	durationSeconds: number,
+): Promise<void> {
+	const seconds = Number.isFinite(durationSeconds)
+		? Math.max(0, Math.min(3600, Math.floor(durationSeconds)))
+		: 0;
+	await callSessionHostRpc(accessToken, "set_session_timer", {
+		target_session_id: sessionId,
+		duration_seconds: seconds,
+	});
 }
 
 export async function listSessionParticipants(

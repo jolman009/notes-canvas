@@ -44,6 +44,8 @@ type BoardSession = {
 	expiresAt: string;
 	endedAt: string | null;
 	createdAt: string;
+	prompt?: string;
+	timerEndsAt?: string | null;
 };
 
 type BoardSettingsDrawerProps = {
