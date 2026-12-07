@@ -111,10 +111,16 @@ export type RemoteActivity = {
 
 const loadBoardNotesServer = createServerFn({ method: "POST" })
 	.inputValidator(
-		(input: { userId: string; accessToken: string; boardId: string }) => ({
+		(input: {
+			userId: string;
+			accessToken: string;
+			boardId: string;
+			expireSessions?: boolean;
+		}) => ({
 			userId: String(input.userId || "").trim(),
 			accessToken: String(input.accessToken || ""),
 			boardId: String(input.boardId || "").trim(),
+			expireSessions: input.expireSessions === true,
 		}),
 	)
 	.handler(async ({ data }) => {
@@ -131,6 +137,11 @@ const loadBoardNotesServer = createServerFn({ method: "POST" })
 		}
 		try {
 			const store = await import("@/server/board-store");
+			if (data.expireSessions) {
+				// Close any expired live session first, so a guest whose session ran
+				// out is no longer a board member when we read the notes below.
+				await store.expireBoardSessions(data.accessToken);
+			}
 			const snapshot = await store.getBoardSnapshot(
 				data.accessToken,
 				data.boardId,
@@ -728,6 +739,22 @@ const endSessionServer = createServerFn({ method: "POST" })
 		}
 	});
 
+const expireSessionsServer = createServerFn({ method: "POST" })
+	.inputValidator((input: { userId: string; accessToken: string }) => ({
+		userId: String(input.userId || "").trim(),
+		accessToken: String(input.accessToken || ""),
+	}))
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, closed: 0 };
+		}
+		const store = await import("@/server/board-store");
+		const closed = await store.expireBoardSessions(data.accessToken);
+		return { ok: true as const, closed };
+	});
+
 const getActiveSessionServer = createServerFn({ method: "POST" })
 	.inputValidator(
 		(input: { userId: string; accessToken: string; boardId: string }) => ({
@@ -1208,6 +1235,7 @@ function BoardRoute() {
 					userId: session.user.id,
 					accessToken: session.accessToken,
 					boardId,
+					expireSessions: true,
 				},
 			});
 			if (result.ok) {
@@ -2173,9 +2201,19 @@ function BoardRoute() {
 			if (remaining <= 0) {
 				setActiveSession(null);
 				setSessionParticipants([]);
+				// Tell the database the session is over so guest access is actually
+				// removed (not just hidden in this browser tab).
+				const expireOnServer = session
+					? expireSessionsServer({
+							data: {
+								userId: session.user.id,
+								accessToken: session.accessToken,
+							},
+						}).catch(() => undefined)
+					: Promise.resolve(undefined);
 				if (activeSession.hostUserId === session?.user.id) {
 					addToast("warning", "Live session expired. Guest access revoked.");
-					void refreshMembers();
+					void expireOnServer.then(() => refreshMembers());
 				} else if (isAnonymousSession(session)) {
 					addToast("warning", "Session expired. Access revoked.");
 					void navigate({ to: "/join" });
@@ -2200,6 +2238,7 @@ function BoardRoute() {
 				userId: session.user.id,
 				accessToken: session.accessToken,
 				boardId,
+				expireSessions: true,
 			},
 		});
 		if (result.ok) {

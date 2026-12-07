@@ -704,6 +704,30 @@ function generateSessionCode(): string {
 	return code;
 }
 
+/**
+ * Ends every live session whose time has run out and removes the guests it
+ * added to the board. Safe to call often: it only touches expired sessions.
+ * Best-effort: if phase9_session_expiry.sql has not been run yet, it quietly
+ * does nothing so the rest of the app keeps working.
+ */
+export async function expireBoardSessions(
+	accessToken: string,
+): Promise<number> {
+	try {
+		const closed = await restFetch<number>(
+			"/rest/v1/rpc/expire_board_sessions",
+			{
+				method: "POST",
+				accessToken,
+				body: {},
+			},
+		);
+		return typeof closed === "number" ? closed : 0;
+	} catch {
+		return 0;
+	}
+}
+
 export async function createBoardSession(
 	accessToken: string,
 	boardId: string,
@@ -712,6 +736,8 @@ export async function createBoardSession(
 	durationMinutes: number,
 ): Promise<BoardSession> {
 	enforceCreateSessionRateLimit(hostUserId);
+	// An expired session that was never closed would block a new one on this board.
+	await expireBoardSessions(accessToken);
 	const expiresAt = new Date(
 		Date.now() + durationMinutes * 60 * 1000,
 	).toISOString();
