@@ -76,6 +76,8 @@ type BoardSession = {
 	expiresAt: string;
 	endedAt: string | null;
 	createdAt: string;
+	prompt: string;
+	timerEndsAt: string | null;
 };
 
 type SessionParticipant = {
@@ -735,6 +737,85 @@ const endSessionServer = createServerFn({ method: "POST" })
 				ok: false as const,
 				message:
 					error instanceof Error ? error.message : "Failed to end session.",
+			};
+		}
+	});
+
+const setSessionPromptServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: {
+			userId: string;
+			accessToken: string;
+			sessionId: string;
+			prompt: string;
+		}) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			sessionId: String(input.sessionId || "").trim(),
+			prompt: String(input.prompt || "")
+				.trim()
+				.slice(0, 280),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, message: "Invalid session." };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			await store.setSessionPrompt(
+				data.accessToken,
+				data.sessionId,
+				data.prompt,
+			);
+			return { ok: true as const, message: "" };
+		} catch (error) {
+			return {
+				ok: false as const,
+				message:
+					error instanceof Error ? error.message : "Could not save the prompt.",
+			};
+		}
+	});
+
+const setSessionTimerServer = createServerFn({ method: "POST" })
+	.inputValidator(
+		(input: {
+			userId: string;
+			accessToken: string;
+			sessionId: string;
+			durationSeconds: number;
+		}) => ({
+			userId: String(input.userId || "").trim(),
+			accessToken: String(input.accessToken || ""),
+			sessionId: String(input.sessionId || "").trim(),
+			durationSeconds: Math.max(
+				0,
+				Math.min(3600, Math.floor(Number(input.durationSeconds) || 0)),
+			),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const auth = await import("@/server/supabase-auth");
+		const verifiedUser = await auth.verifySupabaseAccessToken(data.accessToken);
+		if (!verifiedUser || verifiedUser.id !== data.userId) {
+			return { ok: false as const, message: "Invalid session." };
+		}
+		try {
+			const store = await import("@/server/board-store");
+			await store.setSessionTimer(
+				data.accessToken,
+				data.sessionId,
+				data.durationSeconds,
+			);
+			return { ok: true as const, message: "" };
+		} catch (error) {
+			return {
+				ok: false as const,
+				message:
+					error instanceof Error ? error.message : "Could not set the timer.",
 			};
 		}
 	});
@@ -2165,6 +2246,64 @@ function BoardRoute() {
 		}
 	};
 
+	// After the host changes the prompt or timer, fetch the session again so
+	// the host's own screen updates even if the live connection is slow.
+	const refreshActiveSession = async () => {
+		if (!session) return;
+		const result = await getActiveSessionServer({
+			data: {
+				userId: session.user.id,
+				accessToken: session.accessToken,
+				boardId,
+			},
+		});
+		if (result.ok) {
+			setActiveSession(result.session);
+		}
+	};
+
+	const setSessionPrompt = async (prompt: string) => {
+		if (!session || !activeSession) return;
+		try {
+			const result = await setSessionPromptServer({
+				data: {
+					userId: session.user.id,
+					accessToken: session.accessToken,
+					sessionId: activeSession.id,
+					prompt,
+				},
+			});
+			if (!result.ok) {
+				addToast("error", result.message || "Could not save the prompt.");
+				return;
+			}
+			await refreshActiveSession();
+		} catch {
+			addToast("error", "Could not save the prompt.");
+		}
+	};
+
+	const setSessionTimer = async (durationSeconds: number) => {
+		if (!session || !activeSession) return;
+		try {
+			const result = await setSessionTimerServer({
+				data: {
+					userId: session.user.id,
+					accessToken: session.accessToken,
+					sessionId: activeSession.id,
+					durationSeconds,
+				},
+			});
+			if (!result.ok) {
+				addToast("error", result.message || "Could not set the timer.");
+				return;
+			}
+			await refreshActiveSession();
+		} catch {
+			addToast("error", "Could not set the timer.");
+		}
+	};
+
 	const promoteParticipant = async (
 		participantUserId: string,
 		newRole: "editor" | "viewer",
@@ -2320,6 +2459,11 @@ function BoardRoute() {
 								code: activeSession.code,
 								participantCount: sessionParticipants.length,
 								expiresAt: activeSession.expiresAt,
+								prompt: activeSession.prompt,
+								timerEndsAt: activeSession.timerEndsAt,
+								isHost: activeSession.hostUserId === session?.user.id,
+								onSetPrompt: setSessionPrompt,
+								onSetTimer: setSessionTimer,
 							}
 						: null
 				}

@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 import {
 	getStoredSession,
 	isSessionValid,
@@ -64,7 +65,8 @@ function SignUpPage() {
 				<p className="text-sm text-slate-400 mt-1">
 					Create an account with email and password.
 				</p>
-				<form onSubmit={onSubmit} className="mt-6 flex flex-col gap-3">
+				<GoogleSignInButton />
+				<form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
 					<input
 						type="text"
 						required

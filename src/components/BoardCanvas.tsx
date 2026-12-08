@@ -4,6 +4,7 @@ import CanvasToolbar from "@/components/CanvasToolbar";
 import Inspector from "@/components/Inspector";
 import NoteCard from "@/components/NoteCard";
 import PresenterView from "@/components/PresenterView";
+import SessionActivityBar from "@/components/SessionActivityBar";
 import { useToast } from "@/components/Toast";
 import ZoomControls, { MAX_ZOOM, MIN_ZOOM } from "@/components/ZoomControls";
 import { readImageFile } from "@/lib/canvas-helpers";
@@ -36,6 +37,11 @@ type SessionBannerInfo = {
 	code: string;
 	participantCount: number;
 	expiresAt: string;
+	prompt?: string;
+	timerEndsAt?: string | null;
+	isHost?: boolean;
+	onSetPrompt?: (prompt: string) => Promise<void> | void;
+	onSetTimer?: (durationSeconds: number) => Promise<void> | void;
 };
 
 type BoardCanvasProps = {
@@ -785,6 +791,16 @@ export default function BoardCanvas({
 						participantCount={sessionBanner.participantCount}
 						expiresAt={sessionBanner.expiresAt}
 						boardTitle={title}
+					/>
+				) : null}
+
+				{sessionBanner ? (
+					<SessionActivityBar
+						prompt={sessionBanner.prompt ?? ""}
+						timerEndsAt={sessionBanner.timerEndsAt ?? null}
+						isHost={sessionBanner.isHost ?? false}
+						onSetPrompt={sessionBanner.onSetPrompt}
+						onSetTimer={sessionBanner.onSetTimer}
 					/>
 				) : null}
 
