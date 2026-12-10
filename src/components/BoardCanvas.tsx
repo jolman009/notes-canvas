@@ -15,6 +15,7 @@ import {
 	type TidyMode,
 	tidyNotes,
 } from "@/lib/layout";
+import { toggleTask } from "@/lib/markdown";
 import {
 	clamp,
 	DEFAULT_NOTE_HEIGHT,
@@ -691,6 +692,12 @@ export default function BoardCanvas({
 		updateNote(id, "reactionEmoji", note.reactionEmoji === emoji ? "" : emoji);
 	};
 
+	const handleToggleTask = (id: string, taskIndex: number) => {
+		const note = notes.find((n) => n.id === id);
+		if (!note) return;
+		updateNote(id, "body", toggleTask(note.body, taskIndex));
+	};
+
 	const handleSelectNote = (id: string) => {
 		setSelectedNoteId(id);
 		bringToFront(id);
@@ -850,6 +857,7 @@ export default function BoardCanvas({
 									onStartResize={startResize}
 									onRemove={removeNote}
 									onReactionToggle={handleReactionToggle}
+									onToggleTask={handleToggleTask}
 								/>
 							))}
 						</div>

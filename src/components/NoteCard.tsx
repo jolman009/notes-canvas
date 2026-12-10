@@ -1,4 +1,5 @@
 import { GripHorizontal, Trash2 } from "lucide-react";
+import NoteBody from "@/components/NoteBody";
 import { NOTE_REACTIONS, type Note, toSafeLink } from "@/lib/notes";
 
 type NoteCardProps = {
@@ -14,6 +15,7 @@ type NoteCardProps = {
 	) => void;
 	onRemove: (id: string) => void;
 	onReactionToggle: (id: string, emoji: string) => void;
+	onToggleTask: (id: string, taskIndex: number) => void;
 };
 
 export default function NoteCard({
@@ -26,6 +28,7 @@ export default function NoteCard({
 	onStartResize,
 	onRemove,
 	onReactionToggle,
+	onToggleTask,
 }: NoteCardProps) {
 	const ringClass = editingBy
 		? "ring-2 ring-sky-400/60"
@@ -73,10 +76,17 @@ export default function NoteCard({
 				<h4 className="text-sm font-semibold text-slate-900 truncate">
 					{note.title.trim() || "Untitled note"}
 				</h4>
-				<p className="max-h-20 overflow-hidden text-xs leading-relaxed text-slate-900/85">
-					{note.body.trim() ||
-						"No content yet. Use the inspector to edit this note."}
-				</p>
+				{note.body.trim() ? (
+					<NoteBody
+						body={note.body}
+						onToggleTask={(taskIndex) => onToggleTask(note.id, taskIndex)}
+						className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-slate-900/85"
+					/>
+				) : (
+					<p className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-slate-900/85">
+						No content yet. Use the inspector to edit this note.
+					</p>
+				)}
 				{note.imageDataUrl ? (
 					<div className="w-full rounded overflow-hidden border border-black/10 bg-black/5 mt-auto">
 						<img
