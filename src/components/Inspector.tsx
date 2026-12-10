@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import NoteBodyEditor from "@/components/NoteBodyEditor";
 import {
 	NOTE_COLOR_LABELS,
 	NOTE_COLORS,
@@ -107,14 +108,11 @@ export default function Inspector({
 									className="h-10 rounded-lg bg-slate-950 border border-slate-700 px-3 text-sm outline-none focus:border-slate-500"
 									placeholder="Title"
 								/>
-								<textarea
+								<NoteBodyEditor
 									value={selectedNote.body}
-									onChange={(event) =>
-										onUpdateNote(selectedNote.id, "body", event.target.value)
+									onChange={(value) =>
+										onUpdateNote(selectedNote.id, "body", value)
 									}
-									aria-label="Note body"
-									className="min-h-32 rounded-lg bg-slate-950 border border-slate-700 p-3 text-sm outline-none focus:border-slate-500 resize-y"
-									placeholder="Write your note..."
 								/>
 								<input
 									value={selectedNote.tag}
