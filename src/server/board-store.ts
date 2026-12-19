@@ -814,13 +814,15 @@ export async function createBoardSession(
 			return toBoardSession(row);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "";
+			// Unique constraint on active board — already has a session.
+			// Checked first: this is also a "duplicate key" error, and a new
+			// code would not help.
+			if (message.includes("idx_board_sessions_active_board")) {
+				throw new Error("BOARD_ALREADY_HAS_ACTIVE_SESSION");
+			}
 			// Unique constraint violation on code — retry
 			if (message.includes("duplicate key") || message.includes("23505")) {
 				continue;
-			}
-			// Unique constraint on active board — already has a session
-			if (message.includes("idx_board_sessions_active_board")) {
-				throw new Error("BOARD_ALREADY_HAS_ACTIVE_SESSION");
 			}
 			throw error;
 		}
