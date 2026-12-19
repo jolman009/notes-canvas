@@ -101,7 +101,11 @@ type BoardSettingsDrawerProps = {
 	// Live Session
 	activeSession?: BoardSession | null;
 	sessionParticipants?: SessionParticipant[];
-	onStartSession?: (allowAnonymous: boolean, durationMinutes: number) => void;
+	onStartSession?: (
+		allowAnonymous: boolean,
+		durationMinutes: number,
+		guestsCanEdit: boolean,
+	) => void;
 	isStartingSession?: boolean;
 	onEndSession?: () => void;
 	isEndingSession?: boolean;
@@ -193,6 +197,7 @@ export default function BoardSettingsDrawer({
 	>(null);
 
 	const [sessionAllowAnon, setSessionAllowAnon] = useState(false);
+	const [sessionGuestsCanEdit, setSessionGuestsCanEdit] = useState(true);
 	const [sessionDuration, setSessionDuration] = useState(60);
 
 	const telemetry = useMemo(() => (open ? getMetricsSummary() : null), [open]);
@@ -268,10 +273,16 @@ export default function BoardSettingsDrawer({
 							<StartSessionForm
 								allowAnonymous={sessionAllowAnon}
 								onAllowAnonymousChange={setSessionAllowAnon}
+								guestsCanEdit={sessionGuestsCanEdit}
+								onGuestsCanEditChange={setSessionGuestsCanEdit}
 								duration={sessionDuration}
 								onDurationChange={setSessionDuration}
 								onStart={() =>
-									onStartSession?.(sessionAllowAnon, sessionDuration)
+									onStartSession?.(
+										sessionAllowAnon,
+										sessionDuration,
+										sessionGuestsCanEdit,
+									)
 								}
 								isStarting={isStartingSession}
 							/>
@@ -704,6 +715,8 @@ export default function BoardSettingsDrawer({
 function StartSessionForm({
 	allowAnonymous,
 	onAllowAnonymousChange,
+	guestsCanEdit,
+	onGuestsCanEditChange,
 	duration,
 	onDurationChange,
 	onStart,
@@ -711,6 +724,8 @@ function StartSessionForm({
 }: {
 	allowAnonymous: boolean;
 	onAllowAnonymousChange: (v: boolean) => void;
+	guestsCanEdit: boolean;
+	onGuestsCanEditChange: (v: boolean) => void;
 	duration: number;
 	onDurationChange: (v: number) => void;
 	onStart: () => void;
@@ -727,6 +742,17 @@ function StartSessionForm({
 						className="rounded border-slate-600"
 					/>
 					Allow anonymous guests
+				</label>
+			</div>
+			<div className="flex items-center gap-3">
+				<label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+					<input
+						type="checkbox"
+						checked={guestsCanEdit}
+						onChange={(e) => onGuestsCanEditChange(e.target.checked)}
+						className="rounded border-slate-600"
+					/>
+					Guests can add and edit notes
 				</label>
 			</div>
 			<div className="flex items-center gap-2">
@@ -792,6 +818,9 @@ function ActiveSessionView({
 				<p className="text-xs text-slate-400 mt-1">
 					{countdown} remaining
 					{session.allowAnonymous ? " \u00b7 Anonymous allowed" : ""}
+					{session.defaultRole === "editor"
+						? " \u00b7 Guests can edit"
+						: " \u00b7 Guests read-only"}
 				</p>
 			</div>
 

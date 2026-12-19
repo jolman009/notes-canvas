@@ -655,11 +655,13 @@ const createSessionServer = createServerFn({ method: "POST" })
 			boardId: string;
 			allowAnonymous: boolean;
 			durationMinutes: number;
+			guestsCanEdit?: boolean;
 		}) => ({
 			userId: String(input.userId || "").trim(),
 			accessToken: String(input.accessToken || ""),
 			boardId: String(input.boardId || "").trim(),
 			allowAnonymous: Boolean(input.allowAnonymous),
+			guestsCanEdit: input.guestsCanEdit === true,
 			durationMinutes:
 				typeof input.durationMinutes === "number" && input.durationMinutes > 0
 					? Math.min(input.durationMinutes, 480)
@@ -684,6 +686,7 @@ const createSessionServer = createServerFn({ method: "POST" })
 				verifiedUser.id,
 				data.allowAnonymous,
 				data.durationMinutes,
+				data.guestsCanEdit ? "editor" : "viewer",
 			);
 			return {
 				ok: true as const,
@@ -2195,6 +2198,7 @@ function BoardRoute() {
 	const startSession = async (
 		allowAnonymous: boolean,
 		durationMinutes: number,
+		guestsCanEdit: boolean,
 	) => {
 		if (!session || !boardAccess.canEdit) return;
 		setIsStartingSession(true);
@@ -2206,6 +2210,7 @@ function BoardRoute() {
 					boardId,
 					allowAnonymous,
 					durationMinutes,
+					guestsCanEdit,
 				},
 			});
 			if (result.ok && result.session) {
@@ -2522,8 +2527,8 @@ function BoardRoute() {
 				realtimeStatus={realtimeStatus}
 				activeSession={activeSession}
 				sessionParticipants={sessionParticipants}
-				onStartSession={(allowAnonymous, durationMinutes) =>
-					void startSession(allowAnonymous, durationMinutes)
+				onStartSession={(allowAnonymous, durationMinutes, guestsCanEdit) =>
+					void startSession(allowAnonymous, durationMinutes, guestsCanEdit)
 				}
 				isStartingSession={isStartingSession}
 				onEndSession={() => void endSession()}

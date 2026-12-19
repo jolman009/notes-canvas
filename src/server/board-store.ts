@@ -773,6 +773,9 @@ export async function createBoardSession(
 	hostUserId: string,
 	allowAnonymous: boolean,
 	durationMinutes: number,
+	// What people who join with the code can do. "editor" lets them add and
+	// edit notes; "viewer" is read-only.
+	guestRole: "viewer" | "editor" = "viewer",
 ): Promise<BoardSession> {
 	enforceCreateSessionRateLimit(hostUserId);
 	// An expired session that was never closed would block a new one on this board.
@@ -797,7 +800,7 @@ export async function createBoardSession(
 							host_user_id: hostUserId,
 							code,
 							allow_anonymous: allowAnonymous,
-							default_role: "viewer",
+							default_role: guestRole,
 							expires_at: expiresAt,
 						},
 					],
