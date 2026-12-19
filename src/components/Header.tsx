@@ -18,6 +18,11 @@ export default function Header() {
 		setDisplayName(session.user.name || session.user.email);
 	}, [pathname]);
 
+	// The landing page draws its own navigation.
+	if (pathname === "/") {
+		return null;
+	}
+
 	return (
 		<header className="h-16 px-6 flex items-center justify-between bg-slate-900/95 text-slate-100 border-b border-slate-700/80">
 			<Link
