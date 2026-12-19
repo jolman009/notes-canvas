@@ -100,6 +100,7 @@ Run these in this order:
 | 8 | `phase8_live_sessions.sql` | Live sessions and join codes |
 | 9 | `phase9_session_expiry.sql` | Guests lose access when a session expires |
 | 10 | `phase10_session_prompt_timer.sql` | Session prompt and countdown timer |
+| 11 | `phase11_guest_detection.sql` | "Allow anonymous guests" switch blocks guests when off |
 
 Then, in **Authentication**, then **Sign In / Providers**, turn on **Allow anonymous sign-ins**. Guests who join with a code depend on it.
 
