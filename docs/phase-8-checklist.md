@@ -50,7 +50,7 @@ Phase 8 covers:
   - [x] Expire sessions (guests removed, host can start a new session)
   - [x] Promote participant (viewer to editor)
   - [x] Regressions from the first class session: guests with no email, the "Allow anonymous guests" switch, guests reading the live prompt and timer, "Guests can add and edit notes" ticked by default
-  - [ ] Known gaps, written as expected-to-fail tests in `src/server/live-sessions.sql.test.ts`: the participant list does not show a promoted guest's new role, and a host who is an editor (not the owner) cannot promote
+  - [x] Promote fixes (`supabase/phase13_promote_participant.sql`): the participant list shows a promoted guest's new role, and a host who is an editor (not the owner) can promote
 - [ ] Add implementation notes after Phase 8 validation.
 
 ## Exit Criteria
@@ -66,6 +66,7 @@ Phase 8 covers:
 - `docs/phase-8-checklist.md`
 - `supabase/phase8_live_sessions.sql`
 - `supabase/phase9_session_expiry.sql`
+- `supabase/phase13_promote_participant.sql`
 - `src/routes/join.tsx`
 - `src/routes/board.$boardId.tsx` (session state, countdown, expiry cleanup)
 - `src/components/BoardSettingsDrawer.tsx` (session controls, participant list)

@@ -102,6 +102,7 @@ Run these in this order:
 | 10 | `phase10_session_prompt_timer.sql` | Session prompt and countdown timer |
 | 11 | `phase11_guest_detection.sql` | "Allow anonymous guests" switch blocks guests when off |
 | 12 | `phase12_realtime_board_state.sql` | Live updates for notes, prompt and timer |
+| 13 | `phase13_promote_participant.sql` | Promoting a guest updates the participant list, and works for hosts who are editors |
 
 Then, in **Authentication**, then **Sign In / Providers**, turn on **Allow anonymous sign-ins**. Guests who join with a code depend on it.
 

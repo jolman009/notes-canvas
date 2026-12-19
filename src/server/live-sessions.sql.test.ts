@@ -661,23 +661,17 @@ describe("sessions that run out of time", () => {
 });
 
 describe("promoting a guest", () => {
-	// promoteSessionParticipant sends these two updates, as the host.
+	// promoteSessionParticipant calls this database function, as the host.
 	async function promote(
-		hostId: string,
+		callerId: string,
 		sessionId: string,
-		boardId: string,
 		guestId: string,
-		role: "editor" | "viewer",
+		role: string,
 	) {
 		await db.as(
-			hostId,
-			"update public.session_participants set role = $1 where session_id = $2 and user_id = $3",
-			[role, sessionId, guestId],
-		);
-		await db.as(
-			hostId,
-			"update public.board_members set role = $1 where board_id = $2 and user_id = $3",
-			[role, boardId, guestId],
+			callerId,
+			"select public.set_session_participant_role($1, $2, $3)",
+			[sessionId, guestId, role],
 		);
 	}
 
@@ -690,7 +684,18 @@ describe("promoting a guest", () => {
 		return rows[0]?.role;
 	}
 
-	it("lets a read-only guest edit notes after the board owner promotes them", async () => {
+	/** A board with a second person on it as a permanent editor. */
+	async function boardWithEditor() {
+		const { hostId: ownerId, boardId } = await hostWithBoard();
+		const editorId = await db.addUser("editor@example.com");
+		await db.admin(
+			"insert into public.board_members (board_id, user_id, role, created_at) values ($1, $2, 'editor', now() - interval '1 day')",
+			[boardId, editorId],
+		);
+		return { ownerId, editorId, boardId };
+	}
+
+	it("lets a read-only guest edit notes after the host promotes them", async () => {
 		const { hostId, boardId } = await hostWithBoard();
 		const session = await startSession(hostId, boardId, {
 			guestRole: "viewer",
@@ -699,12 +704,25 @@ describe("promoting a guest", () => {
 		await join(guestId, session.code);
 		expect(await canSaveNotes(guestId, boardId)).toBe(false);
 
-		await promote(hostId, session.id, boardId, guestId, "editor");
+		await promote(hostId, session.id, guestId, "editor");
 
 		expect(await canSaveNotes(guestId, boardId)).toBe(true);
 	});
 
-	it("makes a guest read-only again when the board owner demotes them", async () => {
+	it("shows the new role in the host's participant list", async () => {
+		const { hostId, boardId } = await hostWithBoard();
+		const session = await startSession(hostId, boardId, {
+			guestRole: "viewer",
+		});
+		const guestId = await db.addAnonymousGuest();
+		await join(guestId, session.code);
+
+		await promote(hostId, session.id, guestId, "editor");
+
+		expect(await listedRole(hostId, guestId)).toBe("editor");
+	});
+
+	it("makes a guest read-only again when the host demotes them", async () => {
 		const { hostId, boardId } = await hostWithBoard();
 		const session = await startSession(hostId, boardId, {
 			guestRole: "editor",
@@ -712,9 +730,24 @@ describe("promoting a guest", () => {
 		const guestId = await db.addAnonymousGuest();
 		await join(guestId, session.code);
 
-		await promote(hostId, session.id, boardId, guestId, "viewer");
+		await promote(hostId, session.id, guestId, "viewer");
 
 		expect(await canSaveNotes(guestId, boardId)).toBe(false);
+		expect(await listedRole(hostId, guestId)).toBe("viewer");
+	});
+
+	it("lets a host who is an editor, not the owner, promote a guest", async () => {
+		const { editorId, boardId } = await boardWithEditor();
+		const session = await startSession(editorId, boardId, {
+			guestRole: "viewer",
+		});
+		const guestId = await db.addAnonymousGuest();
+		await join(guestId, session.code);
+
+		await promote(editorId, session.id, guestId, "editor");
+
+		expect(await canSaveNotes(guestId, boardId)).toBe(true);
+		expect(await listedRole(editorId, guestId)).toBe("editor");
 	});
 
 	it("still removes a promoted guest when the session ends", async () => {
@@ -722,35 +755,33 @@ describe("promoting a guest", () => {
 		const session = await startSession(hostId, boardId);
 		const guestId = await db.addAnonymousGuest();
 		await join(guestId, session.code);
-		await promote(hostId, session.id, boardId, guestId, "editor");
+		await promote(hostId, session.id, guestId, "editor");
 
 		await db.as(hostId, "select public.end_board_session($1)", [session.id]);
 
 		expect(await memberRole(boardId, guestId)).toBeNull();
 	});
 
-	it("does not let a guest promote themselves", async () => {
+	it("does not let a guest promote themselves or anyone else", async () => {
 		const { hostId, boardId } = await hostWithBoard();
 		const session = await startSession(hostId, boardId, {
 			guestRole: "viewer",
 		});
 		const guestId = await db.addAnonymousGuest();
+		const otherGuestId = await db.addAnonymousGuest();
 		await join(guestId, session.code);
+		await join(otherGuestId, session.code);
 
-		await promote(guestId, session.id, boardId, guestId, "editor");
-
-		expect(await memberRole(boardId, guestId)).toBe("viewer");
+		await expect(
+			promote(guestId, session.id, guestId, "editor"),
+		).rejects.toThrow("NOT_SESSION_HOST");
+		await expect(
+			promote(guestId, session.id, otherGuestId, "editor"),
+		).rejects.toThrow("NOT_SESSION_HOST");
 		expect(await canSaveNotes(guestId, boardId)).toBe(false);
 	});
 
-	// KNOWN GAPS. `it.fails` means "this is what should happen, and today it
-	// does not". When the database is fixed these start passing, Vitest reports
-	// that, and `.fails` should be removed.
-
-	it.fails("shows the new role in the host's participant list", async () => {
-		// No rule lets anyone update session_participants, so the database
-		// quietly ignores that half of the promotion. The guest can edit, but the
-		// list (and the role dropdown) goes back to "viewer" on the next refresh.
+	it("does not let a guest change their role by updating the tables directly", async () => {
 		const { hostId, boardId } = await hostWithBoard();
 		const session = await startSession(hostId, boardId, {
 			guestRole: "viewer",
@@ -758,31 +789,105 @@ describe("promoting a guest", () => {
 		const guestId = await db.addAnonymousGuest();
 		await join(guestId, session.code);
 
-		await promote(hostId, session.id, boardId, guestId, "editor");
+		await db.as(
+			guestId,
+			"update public.session_participants set role = 'editor' where user_id = $1",
+			[guestId],
+		);
+		await db.as(
+			guestId,
+			"update public.board_members set role = 'editor' where user_id = $1",
+			[guestId],
+		);
 
-		expect(await listedRole(hostId, guestId)).toBe("editor");
+		expect(await memberRole(boardId, guestId)).toBe("viewer");
+		expect(await listedRole(hostId, guestId)).toBe("viewer");
 	});
 
-	it.fails(
-		"lets a host who is an editor, not the owner, promote a guest",
-		async () => {
-			// Editors can start a session, but only the board owner may change
-			// board_members, so for an editor host the promotion does nothing.
-			const { boardId } = await hostWithBoard();
-			const editorHostId = await db.addUser("editor@example.com");
-			await db.admin(
-				"insert into public.board_members (board_id, user_id, role) values ($1, $2, 'editor')",
-				[boardId, editorHostId],
-			);
-			const session = await startSession(editorHostId, boardId, {
-				guestRole: "viewer",
-			});
-			const guestId = await db.addAnonymousGuest();
-			await join(guestId, session.code);
+	it("only accepts viewer or editor as the new role", async () => {
+		const { hostId, boardId } = await hostWithBoard();
+		const session = await startSession(hostId, boardId);
+		const guestId = await db.addAnonymousGuest();
+		await join(guestId, session.code);
 
-			await promote(editorHostId, session.id, boardId, guestId, "editor");
+		await expect(promote(hostId, session.id, guestId, "owner")).rejects.toThrow(
+			"INVALID_ROLE",
+		);
+		expect(await memberRole(boardId, guestId)).toBe("viewer");
+	});
 
-			expect(await canSaveNotes(guestId, boardId)).toBe(true);
-		},
-	);
+	it("rejects someone who has not joined the session", async () => {
+		const { hostId, boardId } = await hostWithBoard();
+		const session = await startSession(hostId, boardId);
+		const strangerId = await db.addUser("stranger@example.com");
+
+		await expect(
+			promote(hostId, session.id, strangerId, "editor"),
+		).rejects.toThrow("PARTICIPANT_NOT_FOUND");
+		expect(await memberRole(boardId, strangerId)).toBeNull();
+	});
+
+	it("stops working once the session has ended or run out of time", async () => {
+		const { hostId, boardId } = await hostWithBoard();
+		const session = await startSession(hostId, boardId);
+		const guestId = await db.addAnonymousGuest();
+		await join(guestId, session.code);
+		await letSessionRunOut(session.id);
+
+		await expect(
+			promote(hostId, session.id, guestId, "editor"),
+		).rejects.toThrow("SESSION_NOT_FOUND");
+	});
+
+	it("never lets an editor host change the board owner's role", async () => {
+		const { ownerId, editorId, boardId } = await boardWithEditor();
+		const session = await startSession(editorId, boardId);
+		await join(ownerId, session.code);
+
+		await expect(
+			promote(editorId, session.id, ownerId, "viewer"),
+		).rejects.toThrow("CANNOT_CHANGE_ROLE");
+		expect(await memberRole(boardId, ownerId)).toBe("owner");
+	});
+
+	it("does not let an editor host lower a colleague who was already on the board", async () => {
+		const { editorId, boardId } = await boardWithEditor();
+		const colleagueId = await db.addUser("colleague@example.com");
+		await db.admin(
+			"insert into public.board_members (board_id, user_id, role, created_at) values ($1, $2, 'editor', now() - interval '1 day')",
+			[boardId, colleagueId],
+		);
+		const session = await startSession(editorId, boardId);
+		await join(colleagueId, session.code);
+
+		await expect(
+			promote(editorId, session.id, colleagueId, "viewer"),
+		).rejects.toThrow("CANNOT_CHANGE_ROLE");
+		expect(await memberRole(boardId, colleagueId)).toBe("editor");
+	});
+
+	it("lets the board owner change a colleague's role from the list", async () => {
+		const { ownerId, editorId, boardId } = await boardWithEditor();
+		const session = await startSession(ownerId, boardId);
+		await join(editorId, session.code);
+
+		await promote(ownerId, session.id, editorId, "viewer");
+
+		expect(await memberRole(boardId, editorId)).toBe("viewer");
+		expect(await listedRole(ownerId, editorId)).toBe("viewer");
+	});
+
+	it("is closed to callers who are not signed in", async () => {
+		const { hostId, boardId } = await hostWithBoard();
+		const session = await startSession(hostId, boardId);
+		const guestId = await db.addAnonymousGuest();
+		await join(guestId, session.code);
+
+		await expect(
+			db.admin("select public.set_session_participant_role($1, $2, 'editor')", [
+				session.id,
+				guestId,
+			]),
+		).rejects.toThrow("AUTH_REQUIRED");
+	});
 });

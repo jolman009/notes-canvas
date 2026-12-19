@@ -47,6 +47,7 @@ export const LIVE_SESSION_SCRIPTS = [
 	"phase10_session_prompt_timer",
 	"phase11_guest_detection",
 	"phase12_realtime_board_state",
+	"phase13_promote_participant",
 ] as const;
 
 export type SqlScript = (typeof LIVE_SESSION_SCRIPTS)[number];

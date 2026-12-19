@@ -1009,6 +1009,10 @@ export async function listSessionParticipants(
 	}));
 }
 
+/**
+ * Host changes what a session participant can do. "editor" lets them add and
+ * edit notes; "viewer" is read-only.
+ */
 export async function promoteSessionParticipant(
 	accessToken: string,
 	sessionId: string,
@@ -1016,7 +1020,45 @@ export async function promoteSessionParticipant(
 	boardId: string,
 	newRole: "editor" | "viewer",
 ): Promise<void> {
-	// Update session_participants
+	try {
+		// One database function updates the participant list and the board
+		// access together (supabase/phase13_promote_participant.sql).
+		await restFetch<unknown>("/rest/v1/rpc/set_session_participant_role", {
+			method: "POST",
+			accessToken,
+			body: {
+				target_session_id: sessionId,
+				participant_user_id: participantUserId,
+				new_role: newRole,
+			},
+		});
+		return;
+	} catch (error) {
+		const message = error instanceof Error ? error.message : "";
+		if (
+			!message.includes(
+				"Could not find the function public.set_session_participant_role",
+			)
+		) {
+			if (message.includes("NOT_SESSION_HOST")) {
+				throw new Error("Only the session host can change this.");
+			}
+			if (message.includes("SESSION_NOT_FOUND")) {
+				throw new Error("This session has ended.");
+			}
+			if (message.includes("PARTICIPANT_NOT_FOUND")) {
+				throw new Error("That person is no longer in the session.");
+			}
+			if (message.includes("CANNOT_CHANGE_ROLE")) {
+				throw new Error("You cannot change this person's role.");
+			}
+			throw error instanceof Error ? error : new Error("PROMOTE_FAILED");
+		}
+		// The phase 13 script has not been run yet: fall through to the old way.
+	}
+
+	// Before phase 13: two separate updates. This only works when the host owns
+	// the board, and the participant list keeps showing the old role.
 	await restFetch<Array<{ id: string }>>(
 		`/rest/v1/session_participants?session_id=eq.${encodeURIComponent(sessionId)}&user_id=eq.${encodeURIComponent(participantUserId)}&select=id`,
 		{
@@ -1026,7 +1068,6 @@ export async function promoteSessionParticipant(
 			prefer: "return=representation",
 		},
 	);
-	// Also update board_members role
 	await restFetch<Array<{ user_id: string }>>(
 		`/rest/v1/board_members?board_id=eq.${encodeURIComponent(boardId)}&user_id=eq.${encodeURIComponent(participantUserId)}&select=user_id`,
 		{

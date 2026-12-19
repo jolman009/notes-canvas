@@ -506,18 +506,87 @@ describe("listSessionParticipants", () => {
 });
 
 describe("promoteSessionParticipant", () => {
-	it("updates the guest's role in the session and on the board", async () => {
-		const { store, requests } = await loadStore(() => jsonResponse(200, []));
+	const promoteArgs = [
+		"host-token",
+		"session-1",
+		"guest-1",
+		"board-1",
+		"editor",
+	] as const;
 
+	it("asks the database to change the role in one step", async () => {
+		const { store, requests } = await loadStore(() => jsonResponse(200, null));
+
+		await store.promoteSessionParticipant(...promoteArgs);
+
+		expect(requests).toEqual([
+			{
+				method: "POST",
+				path: "/rest/v1/rpc/set_session_participant_role",
+				body: {
+					target_session_id: "session-1",
+					participant_user_id: "guest-1",
+					new_role: "editor",
+				},
+				authorization: "Bearer host-token",
+			},
+		]);
+	});
+
+	it("can make a guest read-only again", async () => {
+		const { store, requests } = await loadStore(() => jsonResponse(200, null));
 		await store.promoteSessionParticipant(
 			"host-token",
 			"session-1",
 			"guest-1",
 			"board-1",
-			"editor",
+			"viewer",
+		);
+		expect(requests[0].body).toMatchObject({ new_role: "viewer" });
+	});
+
+	it("tells someone who is not the host that they cannot do this", async () => {
+		const { store, requests } = await loadStore(() =>
+			rpcError("NOT_SESSION_HOST"),
+		);
+		await expect(
+			store.promoteSessionParticipant(...promoteArgs),
+		).rejects.toThrow("Only the session host can change this.");
+		// A refusal must not fall back to the old direct updates.
+		expect(requests).toHaveLength(1);
+	});
+
+	it("explains a role that may not be changed", async () => {
+		const { store, requests } = await loadStore(() =>
+			rpcError("CANNOT_CHANGE_ROLE"),
+		);
+		await expect(
+			store.promoteSessionParticipant(...promoteArgs),
+		).rejects.toThrow("You cannot change this person's role.");
+		expect(requests).toHaveLength(1);
+	});
+
+	it("says the session has ended when it has", async () => {
+		const { store } = await loadStore(() => rpcError("SESSION_NOT_FOUND"));
+		await expect(
+			store.promoteSessionParticipant(...promoteArgs),
+		).rejects.toThrow("This session has ended.");
+	});
+
+	it("falls back to the old two updates until the phase 13 script is run", async () => {
+		const { store, requests } = await loadStore((request) =>
+			request.path.includes("/rpc/")
+				? jsonResponse(404, {
+						code: "PGRST202",
+						message:
+							"Could not find the function public.set_session_participant_role(new_role, participant_user_id, target_session_id) in the schema cache",
+					})
+				: jsonResponse(200, []),
 		);
 
-		expect(requests).toEqual([
+		await store.promoteSessionParticipant(...promoteArgs);
+
+		expect(requests.slice(1)).toEqual([
 			{
 				method: "PATCH",
 				path: "/rest/v1/session_participants?session_id=eq.session-1&user_id=eq.guest-1&select=id",
@@ -530,21 +599,6 @@ describe("promoteSessionParticipant", () => {
 				body: { role: "editor" },
 				authorization: "Bearer host-token",
 			},
-		]);
-	});
-
-	it("can make a guest read-only again", async () => {
-		const { store, requests } = await loadStore(() => jsonResponse(200, []));
-		await store.promoteSessionParticipant(
-			"host-token",
-			"session-1",
-			"guest-1",
-			"board-1",
-			"viewer",
-		);
-		expect(requests.map((request) => request.body)).toEqual([
-			{ role: "viewer" },
-			{ role: "viewer" },
 		]);
 	});
 });
