@@ -24,12 +24,14 @@ export async function verifySupabaseAccessToken(accessToken: string) {
 		id?: string;
 		email?: string;
 	};
-	if (!body.id || !body.email) {
+	// Anonymous guests (people who join a live session with a code) have no
+	// email, so only the user id is required here.
+	if (!body.id) {
 		return null;
 	}
 
 	return {
 		id: body.id,
-		email: body.email,
+		email: body.email || "",
 	};
 }
