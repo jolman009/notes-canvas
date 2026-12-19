@@ -43,12 +43,14 @@ Phase 8 covers:
   - [x] Host ends the session and the guest loses access
   - [x] Host removes a guest during a session
   - [ ] Let a session expire on its own and confirm the guest loses access
-- [ ] Automated tests:
-  - [ ] Create session (code format, one active session per board)
-  - [ ] Join session (valid code, wrong code, expired code, anonymous blocked when not allowed, already joined)
-  - [ ] End session (host only, guests removed, permanent members kept)
-  - [ ] Expire sessions (guests removed, host can start a new session)
-  - [ ] Promote participant (viewer to editor)
+- [x] Automated tests (`npm run test`):
+  - [x] Create session (code format, one active session per board)
+  - [x] Join session (valid code, wrong code, expired code, anonymous blocked when not allowed, already joined)
+  - [x] End session (host only, guests removed, permanent members kept)
+  - [x] Expire sessions (guests removed, host can start a new session)
+  - [x] Promote participant (viewer to editor)
+  - [x] Regressions from the first class session: guests with no email, the "Allow anonymous guests" switch, guests reading the live prompt and timer, "Guests can add and edit notes" ticked by default
+  - [x] Promote fixes (`supabase/phase13_promote_participant.sql`): the participant list shows a promoted guest's new role, and a host who is an editor (not the owner) can promote
 - [ ] Add implementation notes after Phase 8 validation.
 
 ## Exit Criteria
@@ -58,12 +60,13 @@ Phase 8 covers:
 - [x] Expired sessions remove guest access without the host doing anything.
 - [x] Phase 8 and Phase 9 SQL are applied in production, with anonymous sign-ins on.
 - [x] The live-session flow works on the production site.
-- [ ] Automated tests cover create, join, end, expire and promote.
+- [x] Automated tests cover create, join, end, expire and promote.
 
 ## Phase 8 Artifacts
 - `docs/phase-8-checklist.md`
 - `supabase/phase8_live_sessions.sql`
 - `supabase/phase9_session_expiry.sql`
+- `supabase/phase13_promote_participant.sql`
 - `src/routes/join.tsx`
 - `src/routes/board.$boardId.tsx` (session state, countdown, expiry cleanup)
 - `src/components/BoardSettingsDrawer.tsx` (session controls, participant list)
@@ -72,3 +75,7 @@ Phase 8 covers:
 - `src/server/board-store.ts` (session functions)
 - `src/server/auth-fns.ts` (anonymous sign-in)
 - `src/server/invite-rate-limit.ts`
+- `src/server/live-sessions.sql.test.ts` (runs the real SQL scripts in an in-memory Postgres)
+- `src/server/testing/supabase-test-db.ts` (test database helper)
+- `src/server/board-store.live-sessions.test.ts`
+- `src/components/BoardSettingsDrawer.session.test.tsx`
