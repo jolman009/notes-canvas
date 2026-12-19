@@ -1553,20 +1553,12 @@ function BoardRoute() {
 				);
 				await client.realtime.setAuth(session.accessToken);
 
-				const channel = client
-					.channel(`board-state:${boardId}`)
-					.on(
-						"postgres_changes",
-						{
-							event: "*",
-							schema: "public",
-							table: "board_state",
-							filter: `board_id=eq.${boardId}`,
-						},
-						() => {
-							void reloadLatestSnapshot(true);
-						},
-					)
+				// Live session updates (prompt, timer, participants, session end) get
+				// their own channel. Supabase rejects a channel's database listeners
+				// as a group if any one table is not enabled for Realtime, so sharing
+				// a channel with board_state could silently stop these too.
+				client
+					.channel(`board-session:${boardId}`)
 					.on(
 						"postgres_changes",
 						{
@@ -1652,6 +1644,22 @@ function BoardRoute() {
 									// Ignore
 								}
 							})();
+						},
+					)
+					.subscribe();
+
+				const channel = client
+					.channel(`board-state:${boardId}`)
+					.on(
+						"postgres_changes",
+						{
+							event: "*",
+							schema: "public",
+							table: "board_state",
+							filter: `board_id=eq.${boardId}`,
+						},
+						() => {
+							void reloadLatestSnapshot(true);
 						},
 					)
 					.on(
