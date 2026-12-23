@@ -1,28 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useState } from "react";
+import { BrandLockup } from "@/components/Brand";
 import { getStoredSession, isSessionValid } from "@/lib/auth-session";
 import { NOTE_COLORS } from "@/lib/notes";
 
 export const Route = createFileRoute("/")({
 	head: () => ({
 		meta: [
-			{ title: "Canvas Notes - live sticky notes for your classroom" },
+			{ title: "Roomful - live sticky notes for your classroom" },
 			{
 				name: "description",
 				content:
 					"Put a six-letter code on the projector. Students type it on any device and post sticky notes to one shared board. No student accounts.",
-			},
-		],
-		links: [
-			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-			{
-				rel: "preconnect",
-				href: "https://fonts.gstatic.com",
-				crossOrigin: "anonymous",
-			},
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap",
 			},
 		],
 	}),
@@ -127,9 +116,9 @@ function LandingPage() {
 							Put a code on the board. Watch the class answer.
 						</h1>
 						<p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
-							Canvas Notes is a shared sticky-note wall for your classroom.
-							Students join from any device with a six-letter code, post their
-							ideas, and you see every answer at once on the projector.
+							Roomful is a shared sticky-note wall for your classroom. Students
+							join from any device with a six-letter code, post their ideas, and
+							you see every answer at once on the projector.
 						</p>
 						<div className="mt-8 flex flex-wrap items-center gap-3">
 							{signedIn ? (
@@ -251,7 +240,7 @@ function LandingPage() {
 
 			<footer className="border-t border-slate-800">
 				<div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-					<p>Canvas Notes, a shared sticky-note board for classrooms.</p>
+					<p>Roomful, a shared sticky-note board for classrooms.</p>
 					<nav aria-label="Footer" className="flex gap-5">
 						<Link to="/join" className="hover:text-slate-200">
 							Join a session
@@ -272,18 +261,8 @@ function LandingPage() {
 function LandingNav({ signedIn }: { signedIn: boolean }) {
 	return (
 		<header className="mx-auto flex h-20 max-w-6xl items-center justify-between px-5 sm:px-8">
-			<Link
-				to="/"
-				className="flex items-center gap-2.5"
-				aria-label="Canvas Notes home"
-			>
-				<span
-					aria-hidden="true"
-					className="h-6 w-6 -rotate-6 rounded-[4px] bg-amber-300 shadow-[2px_2px_0_0_rgba(251,191,36,0.35)]"
-				/>
-				<span className="font-display text-xl font-bold tracking-tight">
-					Canvas Notes
-				</span>
+			<Link to="/" className="flex items-center" aria-label="Roomful home">
+				<BrandLockup />
 			</Link>
 			<nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
 				<Link
