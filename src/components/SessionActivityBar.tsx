@@ -71,7 +71,7 @@ export default function SessionActivityBar({
 	};
 
 	const smallButton =
-		"inline-flex items-center justify-center min-h-[36px] rounded-lg border border-slate-600 px-3 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-50";
+		"inline-flex items-center justify-center min-h-[36px] rounded-lg border border-ink-600 px-3 text-sm text-ink-200 hover:bg-ink-800 disabled:opacity-50";
 
 	return (
 		<div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 flex flex-col gap-3">
@@ -119,7 +119,7 @@ export default function SessionActivityBar({
 					>
 						<label className="relative flex-1">
 							<MessageSquareText
-								className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+								className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
 								aria-hidden="true"
 							/>
 							<input
@@ -128,7 +128,7 @@ export default function SessionActivityBar({
 								maxLength={PROMPT_MAX_LENGTH}
 								placeholder="Type a question for the room..."
 								aria-label="Question for the room"
-								className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-950 border border-slate-700 text-sm outline-none focus:border-slate-500"
+								className="w-full h-9 pl-9 pr-3 rounded-lg bg-ink-950 border border-ink-700 text-sm outline-none focus:border-ink-500"
 							/>
 						</label>
 						<button
@@ -152,7 +152,7 @@ export default function SessionActivityBar({
 					</form>
 					<fieldset className="flex flex-wrap items-center gap-2">
 						<legend className="sr-only">Countdown timer</legend>
-						<span className="text-xs text-slate-400" aria-hidden="true">
+						<span className="text-xs text-ink-400" aria-hidden="true">
 							Timer
 						</span>
 						{TIMER_PRESET_MINUTES.map((minutes) => (

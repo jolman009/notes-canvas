@@ -43,15 +43,15 @@ export default function CanvasToolbar({
 	const [colorDropdownOpen, setColorDropdownOpen] = useState(false);
 	const [tidyMenuOpen, setTidyMenuOpen] = useState(false);
 	const secondaryButtonClass =
-		"inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-800 transition-colors disabled:opacity-50 disabled:hover:bg-transparent";
+		"inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-ink-600 text-ink-200 text-sm font-medium hover:bg-ink-800 transition-colors disabled:opacity-50 disabled:hover:bg-transparent";
 	const colorDropdownRef = useRef<HTMLDivElement>(null);
 
 	return (
-		<div className="bg-slate-900/80 border border-slate-700 rounded-xl p-4 flex flex-col gap-3">
+		<div className="bg-ink-900/80 border border-ink-700 rounded-xl p-4 flex flex-col gap-3">
 			<div className="flex items-center justify-between gap-4 flex-wrap">
 				<div>
 					<h2 className="text-xl font-semibold">{title}</h2>
-					<p className="text-sm text-slate-400">
+					<p className="text-sm text-ink-400">
 						Showing {filteredCount} of {totalCount} notes
 					</p>
 				</div>
@@ -62,7 +62,7 @@ export default function CanvasToolbar({
 								? "text-emerald-300 border-emerald-500/50"
 								: syncState === "error"
 									? "text-rose-300 border-rose-500/50"
-									: "text-amber-300 border-amber-500/50"
+									: "text-marigold-300 border-marigold-500/50"
 						}`}
 					>
 						{syncState === "saved"
@@ -77,7 +77,7 @@ export default function CanvasToolbar({
 						type="button"
 						onClick={onCreateNote}
 						aria-label="Add new note"
-						className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-amber-400 text-slate-900 font-semibold hover:bg-amber-300 transition-colors"
+						className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-marigold-400 text-ink-900 font-semibold hover:bg-marigold-300 transition-colors"
 					>
 						<Plus className="w-4 h-4" />
 						Add note
@@ -111,7 +111,7 @@ export default function CanvasToolbar({
 										onKeyDown={(e) => {
 											if (e.key === "Escape") setTidyMenuOpen(false);
 										}}
-										className="absolute top-full right-0 mt-1 w-48 rounded-lg bg-slate-900 border border-slate-700 shadow-xl z-40 py-1"
+										className="absolute top-full right-0 mt-1 w-48 rounded-lg bg-ink-900 border border-ink-700 shadow-xl z-40 py-1"
 									>
 										{TIDY_MODES.map((mode) => (
 											<button
@@ -122,7 +122,7 @@ export default function CanvasToolbar({
 													setTidyMenuOpen(false);
 													onTidy(mode);
 												}}
-												className="w-full px-3 py-2 text-sm text-left text-slate-300 hover:bg-slate-800"
+												className="w-full px-3 py-2 text-sm text-left text-ink-300 hover:bg-ink-800"
 											>
 												{TIDY_MODE_LABELS[mode]}
 											</button>
@@ -152,7 +152,7 @@ export default function CanvasToolbar({
 			<div className="grid grid-cols-1 md:grid-cols-3 gap-3">
 				<label className="relative block">
 					<Search
-						className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+						className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-500"
 						aria-hidden="true"
 					/>
 					<input
@@ -160,7 +160,7 @@ export default function CanvasToolbar({
 						onChange={(event) => onQueryChange(event.target.value)}
 						placeholder="Search title, body, or tag..."
 						aria-label="Search notes"
-						className="w-full h-10 pl-9 pr-3 rounded-lg bg-slate-950 border border-slate-700 text-sm outline-none focus:border-slate-500"
+						className="w-full h-10 pl-9 pr-3 rounded-lg bg-ink-950 border border-ink-700 text-sm outline-none focus:border-ink-500"
 					/>
 				</label>
 
@@ -171,14 +171,14 @@ export default function CanvasToolbar({
 						aria-label="Filter by color"
 						aria-expanded={colorDropdownOpen}
 						aria-haspopup="listbox"
-						className="w-full h-10 rounded-lg bg-slate-950 border border-slate-700 text-sm px-3 outline-none text-left flex items-center gap-2 hover:border-slate-500"
+						className="w-full h-10 rounded-lg bg-ink-950 border border-ink-700 text-sm px-3 outline-none text-left flex items-center gap-2 hover:border-ink-500"
 					>
 						{colorFilter === "all" ? (
-							<span className="text-slate-400">All colors</span>
+							<span className="text-ink-400">All colors</span>
 						) : (
 							<>
 								<span
-									className="inline-block w-4 h-4 rounded-full border border-slate-600 shrink-0"
+									className="inline-block w-4 h-4 rounded-full border border-ink-600 shrink-0"
 									style={{ backgroundColor: colorFilter }}
 									aria-hidden="true"
 								/>
@@ -199,7 +199,7 @@ export default function CanvasToolbar({
 							<div
 								role="listbox"
 								aria-label="Color filter options"
-								className="absolute top-full left-0 mt-1 w-full rounded-lg bg-slate-900 border border-slate-700 shadow-xl z-40 py-1"
+								className="absolute top-full left-0 mt-1 w-full rounded-lg bg-ink-900 border border-ink-700 shadow-xl z-40 py-1"
 							>
 								<button
 									type="button"
@@ -209,8 +209,8 @@ export default function CanvasToolbar({
 										onColorFilterChange("all");
 										setColorDropdownOpen(false);
 									}}
-									className={`w-full px-3 py-2 text-sm text-left flex items-center gap-2 hover:bg-slate-800 ${
-										colorFilter === "all" ? "text-amber-300" : "text-slate-300"
+									className={`w-full px-3 py-2 text-sm text-left flex items-center gap-2 hover:bg-ink-800 ${
+										colorFilter === "all" ? "text-marigold-300" : "text-ink-300"
 									}`}
 								>
 									All colors
@@ -225,14 +225,14 @@ export default function CanvasToolbar({
 											onColorFilterChange(color);
 											setColorDropdownOpen(false);
 										}}
-										className={`w-full px-3 py-2 text-sm text-left flex items-center gap-2 hover:bg-slate-800 ${
+										className={`w-full px-3 py-2 text-sm text-left flex items-center gap-2 hover:bg-ink-800 ${
 											colorFilter === color
-												? "text-amber-300"
-												: "text-slate-300"
+												? "text-marigold-300"
+												: "text-ink-300"
 										}`}
 									>
 										<span
-											className="inline-block w-4 h-4 rounded-full border border-slate-600 shrink-0"
+											className="inline-block w-4 h-4 rounded-full border border-ink-600 shrink-0"
 											style={{ backgroundColor: color }}
 											aria-hidden="true"
 										/>
@@ -248,7 +248,7 @@ export default function CanvasToolbar({
 					value={tagFilter}
 					onChange={(event) => onTagFilterChange(event.target.value)}
 					aria-label="Filter by tag"
-					className="h-10 rounded-lg bg-slate-950 border border-slate-700 text-sm px-3 outline-none focus:border-slate-500"
+					className="h-10 rounded-lg bg-ink-950 border border-ink-700 text-sm px-3 outline-none focus:border-ink-500"
 				>
 					<option value="all">All tags</option>
 					{tags.map((tag) => (

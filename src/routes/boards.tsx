@@ -130,9 +130,9 @@ function BoardsPage() {
 	};
 
 	return (
-		<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 p-4 md:p-6">
+		<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 p-4 md:p-6">
 			<section className="max-w-5xl mx-auto flex flex-col gap-4">
-				<div className="bg-slate-900 border border-slate-700 rounded-xl p-4 flex flex-col gap-3">
+				<div className="bg-ink-900 border border-ink-700 rounded-xl p-4 flex flex-col gap-3">
 					<div className="flex items-center justify-between gap-3">
 						<h1 className="text-2xl font-semibold">My Boards</h1>
 						<button
@@ -141,7 +141,7 @@ function BoardsPage() {
 								clearStoredSession();
 								void navigate({ to: "/login" });
 							}}
-							className="inline-flex items-center rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+							className="inline-flex items-center rounded-lg border border-ink-600 px-3 py-2 text-sm text-ink-200 hover:bg-ink-800"
 						>
 							Log out
 						</button>
@@ -151,13 +151,13 @@ function BoardsPage() {
 							value={title}
 							onChange={(event) => setTitle(event.target.value)}
 							placeholder="New board title"
-							className="flex-1 h-10 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+							className="flex-1 h-10 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 						/>
 						<button
 							type="button"
 							onClick={() => void onCreateBoard()}
 							disabled={isCreating}
-							className="inline-flex items-center gap-2 px-4 rounded-lg bg-amber-400 text-slate-900 font-semibold disabled:opacity-60"
+							className="inline-flex items-center gap-2 px-4 rounded-lg bg-marigold-400 text-ink-900 font-semibold disabled:opacity-60"
 						>
 							<Plus className="w-4 h-4" />
 							Create
@@ -190,9 +190,9 @@ function BoardsPage() {
 						</button>
 					</div>
 				) : boards.length === 0 ? (
-					<div className="rounded-xl border border-slate-700 bg-slate-900 p-6">
-						<p className="text-sm text-slate-300">No boards yet.</p>
-						<p className="text-xs text-slate-500 mt-1">
+					<div className="rounded-xl border border-ink-700 bg-ink-900 p-6">
+						<p className="text-sm text-ink-300">No boards yet.</p>
+						<p className="text-xs text-ink-500 mt-1">
 							Create your first board above to start collaborating.
 						</p>
 					</div>
@@ -208,7 +208,7 @@ function BoardsPage() {
 										params: { boardId: board.id },
 									})
 								}
-								className="text-left bg-slate-900 border border-slate-700 rounded-xl p-4 hover:border-slate-500 transition-colors"
+								className="text-left bg-ink-900 border border-ink-700 rounded-xl p-4 hover:border-ink-500 transition-colors"
 							>
 								<div className="flex items-center justify-between gap-2">
 									<p className="text-lg font-semibold truncate">
@@ -222,7 +222,7 @@ function BoardsPage() {
 										{board.role}
 									</span>
 								</div>
-								<p className="text-xs text-slate-500 mt-1">
+								<p className="text-xs text-ink-500 mt-1">
 									Updated {formatRelativeTime(board.updatedAt)}
 								</p>
 							</button>

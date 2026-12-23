@@ -61,8 +61,8 @@ function AuthCallbackPage() {
 	}, [navigate]);
 
 	return (
-		<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-			<div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 text-center">
+		<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center p-4">
+			<div className="w-full max-w-md rounded-2xl border border-ink-700 bg-ink-900 p-6 text-center">
 				{error ? (
 					<>
 						<h1 className="text-2xl font-semibold">Sign-in did not work</h1>
@@ -71,7 +71,7 @@ function AuthCallbackPage() {
 						</p>
 						<Link
 							to="/login"
-							className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-amber-400 px-5 font-semibold text-slate-900"
+							className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-marigold-400 px-5 font-semibold text-ink-900"
 						>
 							Back to log in
 						</Link>
@@ -79,7 +79,7 @@ function AuthCallbackPage() {
 				) : (
 					<>
 						<h1 className="text-2xl font-semibold">Signing you in...</h1>
-						<p className="text-sm text-slate-400 mt-2">One moment.</p>
+						<p className="text-sm text-ink-400 mt-2">One moment.</p>
 					</>
 				)}
 			</div>

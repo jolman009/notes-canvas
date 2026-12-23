@@ -42,11 +42,11 @@ const AUTO_DISMISS_MS: Record<ToastType, number | null> = {
 };
 
 const TYPE_STYLES: Record<ToastType, string> = {
-	info: "border-sky-600/60 bg-slate-900/95 text-sky-200",
-	success: "border-emerald-600/60 bg-slate-900/95 text-emerald-200",
-	warning: "border-amber-600/60 bg-slate-900/95 text-amber-200",
-	error: "border-rose-600/60 bg-slate-900/95 text-rose-200",
-	conflict: "border-amber-600/70 bg-slate-900/95 text-amber-200",
+	info: "border-sky-600/60 bg-ink-900/95 text-sky-200",
+	success: "border-emerald-600/60 bg-ink-900/95 text-emerald-200",
+	warning: "border-marigold-600/60 bg-ink-900/95 text-marigold-200",
+	error: "border-rose-600/60 bg-ink-900/95 text-rose-200",
+	conflict: "border-marigold-600/70 bg-ink-900/95 text-marigold-200",
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {

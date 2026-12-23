@@ -106,7 +106,7 @@ function LandingPage() {
 	}, []);
 
 	return (
-		<div className="min-h-screen bg-slate-950 text-slate-100">
+		<div className="min-h-screen bg-ink-950 text-ink-100">
 			<LandingNav signedIn={signedIn} />
 
 			<main>
@@ -115,7 +115,7 @@ function LandingPage() {
 						<h1 className="font-display text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance sm:text-6xl lg:text-[4.25rem]">
 							Put a code on the board. Watch the class answer.
 						</h1>
-						<p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">
+						<p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-300">
 							Roomful is a shared sticky-note wall for your classroom. Students
 							join from any device with a six-letter code, post their ideas, and
 							you see every answer at once on the projector.
@@ -124,21 +124,21 @@ function LandingPage() {
 							{signedIn ? (
 								<Link
 									to="/boards"
-									className="inline-flex h-12 items-center rounded-xl bg-amber-400 px-6 font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+									className="inline-flex h-12 items-center rounded-xl bg-marigold-400 px-6 font-semibold text-ink-950 transition-colors hover:bg-marigold-300"
 								>
 									Open your boards
 								</Link>
 							) : (
 								<Link
 									to="/signup"
-									className="inline-flex h-12 items-center rounded-xl bg-amber-400 px-6 font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+									className="inline-flex h-12 items-center rounded-xl bg-marigold-400 px-6 font-semibold text-ink-950 transition-colors hover:bg-marigold-300"
 								>
 									Create a free teacher account
 								</Link>
 							)}
 							<Link
 								to="/join"
-								className="inline-flex h-12 items-center rounded-xl border border-slate-700 px-6 font-medium text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-900"
+								className="inline-flex h-12 items-center rounded-xl border border-ink-700 px-6 font-medium text-ink-200 transition-colors hover:border-ink-500 hover:bg-ink-900"
 							>
 								I have a code
 							</Link>
@@ -150,7 +150,7 @@ function LandingPage() {
 
 				<section
 					aria-labelledby={howHeadingId}
-					className="border-y border-slate-800 bg-slate-900/40"
+					className="border-y border-ink-800 bg-ink-900/40"
 				>
 					<div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
 						<h2
@@ -164,12 +164,12 @@ function LandingPage() {
 								<li key={step.title} className="relative">
 									<span
 										aria-hidden="true"
-										className="font-display block text-6xl leading-none font-extrabold text-amber-300/90"
+										className="font-display block text-6xl leading-none font-extrabold text-marigold-300/90"
 									>
 										{index + 1}
 									</span>
 									<h3 className="mt-4 text-xl font-semibold">{step.title}</h3>
-									<p className="mt-2 max-w-sm leading-relaxed text-slate-400">
+									<p className="mt-2 max-w-sm leading-relaxed text-ink-400">
 										{step.body}
 									</p>
 								</li>
@@ -189,7 +189,7 @@ function LandingPage() {
 						>
 							Made for a room of thirty, not a meeting of five
 						</h2>
-						<p className="mt-4 max-w-md leading-relaxed text-slate-400">
+						<p className="mt-4 max-w-md leading-relaxed text-ink-400">
 							Exit tickets, brainstorms, warm-up questions, peer feedback. Every
 							student gets a voice, including the ones who never raise a hand.
 						</p>
@@ -205,10 +205,10 @@ function LandingPage() {
 									}}
 								/>
 								<div>
-									<dt className="font-semibold text-slate-100">
+									<dt className="font-semibold text-ink-100">
 										{feature.title}
 									</dt>
-									<dd className="mt-1 leading-relaxed text-slate-400">
+									<dd className="mt-1 leading-relaxed text-ink-400">
 										{feature.body}
 									</dd>
 								</div>
@@ -221,7 +221,7 @@ function LandingPage() {
 					aria-labelledby={joinHeadingId}
 					className="mx-auto max-w-6xl px-5 pb-20 sm:px-8"
 				>
-					<div className="grid gap-10 rounded-3xl bg-amber-300 px-6 py-12 text-slate-950 sm:px-12 lg:grid-cols-2 lg:items-center">
+					<div className="grid gap-10 rounded-3xl bg-marigold-300 px-6 py-12 text-ink-950 sm:px-12 lg:grid-cols-2 lg:items-center">
 						<div>
 							<h2
 								id={joinHeadingId}
@@ -229,7 +229,7 @@ function LandingPage() {
 							>
 								Got a code from your teacher?
 							</h2>
-							<p className="mt-3 max-w-md leading-relaxed text-slate-800">
+							<p className="mt-3 max-w-md leading-relaxed text-ink-800">
 								Type it here to join the board. You don't need an account.
 							</p>
 						</div>
@@ -238,17 +238,17 @@ function LandingPage() {
 				</section>
 			</main>
 
-			<footer className="border-t border-slate-800">
-				<div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+			<footer className="border-t border-ink-800">
+				<div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-ink-400 sm:flex-row sm:items-center sm:justify-between sm:px-8">
 					<p>Roomful, a shared sticky-note board for classrooms.</p>
 					<nav aria-label="Footer" className="flex gap-5">
-						<Link to="/join" className="hover:text-slate-200">
+						<Link to="/join" className="hover:text-ink-200">
 							Join a session
 						</Link>
-						<Link to="/login" className="hover:text-slate-200">
+						<Link to="/login" className="hover:text-ink-200">
 							Log in
 						</Link>
-						<Link to="/signup" className="hover:text-slate-200">
+						<Link to="/signup" className="hover:text-ink-200">
 							Sign up
 						</Link>
 					</nav>
@@ -267,14 +267,14 @@ function LandingNav({ signedIn }: { signedIn: boolean }) {
 			<nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
 				<Link
 					to="/join"
-					className="hidden rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white sm:inline-flex"
+					className="hidden rounded-lg px-3 py-2 text-sm text-ink-300 hover:text-white sm:inline-flex"
 				>
 					Join a session
 				</Link>
 				{signedIn ? (
 					<Link
 						to="/boards"
-						className="inline-flex rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700"
+						className="inline-flex rounded-lg bg-ink-800 px-4 py-2 text-sm font-medium text-ink-100 hover:bg-ink-700"
 					>
 						Your boards
 					</Link>
@@ -282,13 +282,13 @@ function LandingNav({ signedIn }: { signedIn: boolean }) {
 					<>
 						<Link
 							to="/login"
-							className="rounded-lg px-3 py-2 text-sm text-slate-300 hover:text-white"
+							className="rounded-lg px-3 py-2 text-sm text-ink-300 hover:text-white"
 						>
 							Log in
 						</Link>
 						<Link
 							to="/signup"
-							className="inline-flex rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-slate-100 hover:bg-slate-700"
+							className="inline-flex rounded-lg bg-ink-800 px-4 py-2 text-sm font-medium text-ink-100 hover:bg-ink-700"
 						>
 							Sign up
 						</Link>
@@ -305,18 +305,18 @@ function ProjectorDemo() {
 			aria-label="Example of a live session on the projector: a question, a countdown, the join code and student notes"
 			className="relative min-w-0"
 		>
-			<div className="relative aspect-[4/3.9] w-full overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-900 shadow-2xl shadow-black/40 sm:aspect-[4/3]">
-				<div className="flex items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/90 px-4 py-3">
-					<p className="truncate text-sm text-slate-200 sm:text-base">
+			<div className="relative aspect-[4/3.9] w-full overflow-hidden rounded-2xl border border-ink-700/80 bg-ink-900 shadow-2xl shadow-black/40 sm:aspect-[4/3]">
+				<div className="flex items-center justify-between gap-3 border-b border-ink-800 bg-ink-900/90 px-4 py-3">
+					<p className="truncate text-sm text-ink-200 sm:text-base">
 						What's one thing you'd change about this unit?
 					</p>
-					<span className="shrink-0 rounded-md bg-slate-800 px-2 py-1 font-semibold text-amber-300 tabular-nums">
+					<span className="shrink-0 rounded-md bg-ink-800 px-2 py-1 font-semibold text-marigold-300 tabular-nums">
 						1:42
 					</span>
 				</div>
 
 				<div className="px-4 pt-4 text-center sm:pt-6">
-					<p className="text-xs text-slate-400 sm:text-sm">Join with code</p>
+					<p className="text-xs text-ink-400 sm:text-sm">Join with code</p>
 					<p className="font-display mt-1 text-4xl font-extrabold tracking-[0.18em] text-white sm:text-6xl">
 						{DEMO_CODE}
 					</p>
@@ -325,7 +325,7 @@ function ProjectorDemo() {
 				{DEMO_NOTES.map((note, index) => (
 					<div key={note.name} className={`absolute w-[31%] ${note.className}`}>
 						<div
-							className="animate-note-drop rounded-[4px] p-2 text-slate-900 shadow-lg shadow-black/30 sm:p-3"
+							className="animate-note-drop rounded-[4px] p-2 text-ink-900 shadow-lg shadow-black/30 sm:p-3"
 							style={{
 								backgroundColor: note.color,
 								animationDelay: `${600 + index * 450}ms`,
@@ -334,14 +334,14 @@ function ProjectorDemo() {
 							<p className="text-[11px] leading-snug font-medium sm:text-sm">
 								{note.text}
 							</p>
-							<p className="mt-1 text-[10px] text-slate-600 sm:text-xs">
+							<p className="mt-1 text-[10px] text-ink-600 sm:text-xs">
 								{note.name}
 							</p>
 						</div>
 					</div>
 				))}
 			</div>
-			<figcaption className="mt-3 text-center text-sm text-slate-500">
+			<figcaption className="mt-3 text-center text-sm text-ink-500">
 				What the class sees on the projector while answers come in.
 			</figcaption>
 		</figure>
@@ -381,12 +381,12 @@ function CodeEntry() {
 				autoCapitalize="characters"
 				spellCheck={false}
 				inputMode="text"
-				className="font-display h-14 min-w-0 flex-1 rounded-xl border-2 border-slate-950/15 bg-white px-4 text-2xl font-bold tracking-[0.2em] text-slate-950 placeholder:text-slate-300 focus:border-slate-950 focus:outline-none"
+				className="font-display h-14 min-w-0 flex-1 rounded-xl border-2 border-ink-950/15 bg-white px-4 text-2xl font-bold tracking-[0.2em] text-ink-950 placeholder:text-ink-300 focus:border-ink-950 focus:outline-none"
 			/>
 			<button
 				type="submit"
 				disabled={!isComplete}
-				className="h-14 rounded-xl bg-slate-950 px-7 font-semibold text-white transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+				className="h-14 rounded-xl bg-ink-950 px-7 font-semibold text-white transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-50"
 			>
 				Join
 			</button>

@@ -205,12 +205,12 @@ function JoinPage() {
 
 	if (joinedBoardId) {
 		return (
-			<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+			<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center p-4">
 				<div className="w-full max-w-md rounded-2xl border border-emerald-700/70 bg-emerald-950/20 p-6 text-center">
 					<p className="text-lg font-semibold text-emerald-300">
 						Joined successfully!
 					</p>
-					<p className="text-sm text-slate-400 mt-2">
+					<p className="text-sm text-ink-400 mt-2">
 						Redirecting to the board...
 					</p>
 				</div>
@@ -219,10 +219,10 @@ function JoinPage() {
 	}
 
 	return (
-		<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-			<div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6">
+		<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center p-4">
+			<div className="w-full max-w-md rounded-2xl border border-ink-700 bg-ink-900 p-6">
 				<h1 className="text-2xl font-semibold">Join a Live Session</h1>
-				<p className="text-sm text-slate-400 mt-1">
+				<p className="text-sm text-ink-400 mt-1">
 					Enter the 6-character code shared by the session host.
 				</p>
 
@@ -236,7 +236,7 @@ function JoinPage() {
 						maxLength={6}
 						aria-label="Session code"
 						autoComplete="off"
-						className="h-14 rounded-lg bg-slate-950 border border-slate-700 px-4 text-center text-2xl font-mono tracking-[0.3em] uppercase outline-none focus:border-amber-500/60"
+						className="h-14 rounded-lg bg-ink-950 border border-ink-700 px-4 text-center text-2xl font-mono tracking-[0.3em] uppercase outline-none focus:border-marigold-500/60"
 					/>
 
 					{!isLoggedIn ? (
@@ -247,7 +247,7 @@ function JoinPage() {
 							placeholder="Your display name"
 							maxLength={40}
 							aria-label="Display name"
-							className="h-11 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+							className="h-11 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 						/>
 					) : null}
 
@@ -261,17 +261,17 @@ function JoinPage() {
 						type="button"
 						onClick={() => void handleJoin()}
 						disabled={isJoining || code.length !== 6}
-						className="h-11 rounded-lg bg-amber-400 text-slate-900 font-semibold disabled:opacity-60"
+						className="h-11 rounded-lg bg-marigold-400 text-ink-900 font-semibold disabled:opacity-60"
 					>
 						{isJoining ? "Joining..." : isLoggedIn ? "Join" : "Join as Guest"}
 					</button>
 				</div>
 
-				<div className="mt-4 flex items-center justify-between text-sm text-slate-400">
-					<Link to="/login" className="text-amber-300 underline">
+				<div className="mt-4 flex items-center justify-between text-sm text-ink-400">
+					<Link to="/login" className="text-marigold-300 underline">
 						Log in instead
 					</Link>
-					<Link to="/boards" className="text-slate-400 hover:text-slate-200">
+					<Link to="/boards" className="text-ink-400 hover:text-ink-200">
 						My boards
 					</Link>
 				</div>

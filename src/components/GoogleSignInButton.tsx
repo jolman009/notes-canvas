@@ -41,7 +41,7 @@ export default function GoogleSignInButton() {
 					setIsLeaving(true);
 					window.location.assign(url);
 				}}
-				className="h-11 rounded-lg border border-slate-600 bg-white text-slate-900 font-semibold inline-flex items-center justify-center gap-3 hover:bg-slate-100 disabled:opacity-60"
+				className="h-11 rounded-lg border border-ink-600 bg-white text-ink-900 font-semibold inline-flex items-center justify-center gap-3 hover:bg-ink-100 disabled:opacity-60"
 			>
 				<svg viewBox="0 0 48 48" className="w-5 h-5" aria-hidden="true">
 					<path
@@ -63,10 +63,10 @@ export default function GoogleSignInButton() {
 				</svg>
 				{isLeaving ? "Opening Google..." : "Continue with Google"}
 			</button>
-			<div className="flex items-center gap-3 text-xs text-slate-500">
-				<span className="h-px flex-1 bg-slate-700" />
+			<div className="flex items-center gap-3 text-xs text-ink-500">
+				<span className="h-px flex-1 bg-ink-700" />
 				or use email
-				<span className="h-px flex-1 bg-slate-700" />
+				<span className="h-px flex-1 bg-ink-700" />
 			</div>
 		</div>
 	);
