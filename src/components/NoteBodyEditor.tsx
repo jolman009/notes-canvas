@@ -118,11 +118,11 @@ export default function NoteBodyEditor({
 	};
 
 	return (
-		<div className="flex flex-col rounded-lg border border-slate-700 bg-slate-950 focus-within:border-slate-500">
+		<div className="flex flex-col rounded-lg border border-ink-700 bg-ink-950 focus-within:border-ink-500">
 			<div
 				role="toolbar"
 				aria-label="Text formatting"
-				className="flex flex-wrap items-center gap-0.5 border-b border-slate-800 p-1"
+				className="flex flex-wrap items-center gap-0.5 border-b border-ink-800 p-1"
 			>
 				{BUTTONS.map(({ kind, label, icon: Icon }) => (
 					<button
@@ -133,7 +133,7 @@ export default function NoteBodyEditor({
 						// Keeps the text selection while the button is pressed.
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => format(kind)}
-						className="flex h-8 w-8 items-center justify-center rounded text-slate-300 hover:bg-slate-800 hover:text-slate-100"
+						className="flex h-8 w-8 items-center justify-center rounded text-ink-300 hover:bg-ink-800 hover:text-ink-100"
 					>
 						<Icon className="h-4 w-4" />
 					</button>

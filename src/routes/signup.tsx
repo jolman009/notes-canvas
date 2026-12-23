@@ -59,10 +59,10 @@ function SignUpPage() {
 	};
 
 	return (
-		<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center p-4">
-			<div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6">
+		<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center p-4">
+			<div className="w-full max-w-md rounded-2xl border border-ink-700 bg-ink-900 p-6">
 				<h1 className="text-2xl font-semibold">Sign up</h1>
-				<p className="text-sm text-slate-400 mt-1">
+				<p className="text-sm text-ink-400 mt-1">
 					Create an account with email and password.
 				</p>
 				<GoogleSignInButton />
@@ -74,7 +74,7 @@ function SignUpPage() {
 						onChange={(event) => setName(event.target.value)}
 						placeholder="Name"
 						aria-label="Display name"
-						className="h-11 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+						className="h-11 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 					/>
 					<input
 						type="email"
@@ -83,7 +83,7 @@ function SignUpPage() {
 						onChange={(event) => setEmail(event.target.value)}
 						placeholder="Email"
 						aria-label="Email address"
-						className="h-11 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+						className="h-11 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 					/>
 					<input
 						type="password"
@@ -92,7 +92,7 @@ function SignUpPage() {
 						onChange={(event) => setPassword(event.target.value)}
 						placeholder="Password"
 						aria-label="Password"
-						className="h-11 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+						className="h-11 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 					/>
 					<input
 						type="password"
@@ -101,7 +101,7 @@ function SignUpPage() {
 						onChange={(event) => setConfirmPassword(event.target.value)}
 						placeholder="Confirm password"
 						aria-label="Confirm password"
-						className="h-11 rounded-lg bg-slate-950 border border-slate-700 px-3 outline-none focus:border-slate-500"
+						className="h-11 rounded-lg bg-ink-950 border border-ink-700 px-3 outline-none focus:border-ink-500"
 					/>
 					{error ? (
 						<p className="text-sm text-rose-300" role="alert">
@@ -114,14 +114,14 @@ function SignUpPage() {
 					<button
 						type="submit"
 						disabled={isSubmitting}
-						className="h-11 rounded-lg bg-amber-400 text-slate-900 font-semibold disabled:opacity-60"
+						className="h-11 rounded-lg bg-marigold-400 text-ink-900 font-semibold disabled:opacity-60"
 					>
 						{isSubmitting ? "Creating account..." : "Sign up"}
 					</button>
 				</form>
-				<p className="text-sm text-slate-400 mt-4">
+				<p className="text-sm text-ink-400 mt-4">
 					Already have an account?{" "}
-					<Link to="/login" className="text-amber-300 underline">
+					<Link to="/login" className="text-marigold-300 underline">
 						Log in
 					</Link>
 				</p>

@@ -228,16 +228,16 @@ export default function BoardSettingsDrawer({
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby={drawerId}
-				className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-slate-900 border-l border-slate-700 shadow-2xl overflow-y-auto animate-drawer-in"
+				className="fixed inset-y-0 right-0 z-40 w-full max-w-md bg-ink-900 border-l border-ink-700 shadow-2xl overflow-y-auto animate-drawer-in"
 			>
-				<div className="flex items-center justify-between p-4 border-b border-slate-700">
-					<h2 id={drawerId} className="text-lg font-semibold text-slate-100">
+				<div className="flex items-center justify-between p-4 border-b border-ink-700">
+					<h2 id={drawerId} className="text-lg font-semibold text-ink-100">
 						Board Settings
 					</h2>
 					<button
 						type="button"
 						onClick={onClose}
-						className="p-1 rounded hover:bg-slate-800 text-slate-400"
+						className="p-1 rounded hover:bg-ink-800 text-ink-400"
 						aria-label="Close settings"
 					>
 						<X className="w-5 h-5" />
@@ -246,8 +246,8 @@ export default function BoardSettingsDrawer({
 
 				{/* Live Session section */}
 				{canEdit || activeSession ? (
-					<div className="p-4 border-b border-slate-700/50">
-						<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+					<div className="p-4 border-b border-ink-700/50">
+						<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-3">
 							Live Session
 						</h3>
 						{activeSession ? (
@@ -291,33 +291,33 @@ export default function BoardSettingsDrawer({
 				) : null}
 
 				{/* Sync stats */}
-				<div className="p-4 border-b border-slate-700/50">
-					<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+				<div className="p-4 border-b border-ink-700/50">
+					<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-2">
 						Status
 					</h3>
-					<div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+					<div className="grid grid-cols-2 gap-2 text-xs text-ink-300">
 						<span>Role</span>
-						<span className="text-slate-100">{role}</span>
+						<span className="text-ink-100">{role}</span>
 						<span>Revision</span>
-						<span className="text-slate-100">{boardRevision}</span>
+						<span className="text-ink-100">{boardRevision}</span>
 						<span>Last sync</span>
-						<span className="text-slate-100">
+						<span className="text-ink-100">
 							{lastSyncAt ? lastSyncAt.toLocaleTimeString() : "Never"}
 						</span>
 						<span>Conflicts</span>
-						<span className="text-slate-100">{conflictCount}</span>
+						<span className="text-ink-100">{conflictCount}</span>
 						<span>Sync failures</span>
-						<span className="text-slate-100">{syncFailureCount}</span>
+						<span className="text-ink-100">{syncFailureCount}</span>
 						<span>Realtime</span>
 						<span
 							className={
 								realtimeStatus === "connected"
 									? "text-emerald-300"
 									: realtimeStatus === "connecting"
-										? "text-amber-300"
+										? "text-marigold-300"
 										: realtimeStatus === "error"
 											? "text-rose-300"
-											: "text-slate-400"
+											: "text-ink-400"
 							}
 						>
 							{realtimeStatus === "connected"
@@ -331,17 +331,17 @@ export default function BoardSettingsDrawer({
 					</div>
 					{presenceUsers.length > 0 ? (
 						<div className="mt-3 space-y-1">
-							<span className="text-xs text-slate-400">
+							<span className="text-xs text-ink-400">
 								Online ({presenceUsers.length})
 							</span>
 							{presenceUsers.map((u) => (
 								<div key={u.id} className="flex items-center gap-2 text-xs">
-									<span className="text-slate-200 truncate">{u.label}</span>
+									<span className="text-ink-200 truncate">{u.label}</span>
 									{u.activity !== "viewing" && u.activity !== "idle" ? (
 										<span
 											className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
 												u.activity === "editing"
-													? "bg-amber-500/20 text-amber-300"
+													? "bg-marigold-500/20 text-marigold-300"
 													: "bg-sky-500/20 text-sky-300"
 											}`}
 										>
@@ -356,35 +356,35 @@ export default function BoardSettingsDrawer({
 
 				{/* Collaboration Health */}
 				{telemetry ? (
-					<div className="p-4 border-b border-slate-700/50">
-						<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-2">
+					<div className="p-4 border-b border-ink-700/50">
+						<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-2">
 							Collaboration Health
 						</h3>
-						<div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
+						<div className="grid grid-cols-2 gap-2 text-xs text-ink-300">
 							<span>Total saves</span>
-							<span className="text-slate-100">{telemetry.totalSaves}</span>
+							<span className="text-ink-100">{telemetry.totalSaves}</span>
 							<span>Avg save latency</span>
-							<span className="text-slate-100">
+							<span className="text-ink-100">
 								{telemetry.avgSaveLatencyMs}ms
 							</span>
 							<span>P95 save latency</span>
-							<span className="text-slate-100">
+							<span className="text-ink-100">
 								{telemetry.p95SaveLatencyMs}ms
 							</span>
 							<span>Reconnects</span>
-							<span className="text-slate-100">{telemetry.reconnectCount}</span>
+							<span className="text-ink-100">{telemetry.reconnectCount}</span>
 							<span>Save conflicts</span>
-							<span className="text-slate-100">{telemetry.conflictCount}</span>
+							<span className="text-ink-100">{telemetry.conflictCount}</span>
 							<span>Merge conflicts</span>
-							<span className="text-slate-100">
+							<span className="text-ink-100">
 								{telemetry.mergeConflictCount}
 							</span>
 							<span>Broadcasts sent</span>
-							<span className="text-slate-100">
+							<span className="text-ink-100">
 								{telemetry.broadcastSendCount}
 							</span>
 							<span>Broadcasts received</span>
-							<span className="text-slate-100">
+							<span className="text-ink-100">
 								{telemetry.broadcastReceiveCount}
 							</span>
 						</div>
@@ -393,8 +393,8 @@ export default function BoardSettingsDrawer({
 
 				{/* Invites section (owner-only) */}
 				{isOwner ? (
-					<div className="p-4 border-b border-slate-700/50">
-						<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+					<div className="p-4 border-b border-ink-700/50">
+						<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-3">
 							Invites
 						</h3>
 						<div className="flex gap-2 flex-wrap mb-3">
@@ -406,7 +406,7 @@ export default function BoardSettingsDrawer({
 									)
 								}
 								aria-label="Invite role"
-								className="h-9 rounded-lg bg-slate-950 border border-slate-700 text-sm px-2"
+								className="h-9 rounded-lg bg-ink-950 border border-ink-700 text-sm px-2"
 							>
 								<option value="editor">Editor</option>
 								<option value="viewer">Viewer</option>
@@ -419,7 +419,7 @@ export default function BoardSettingsDrawer({
 									)
 								}
 								aria-label="Invite mode"
-								className="h-9 rounded-lg bg-slate-950 border border-slate-700 text-sm px-2"
+								className="h-9 rounded-lg bg-ink-950 border border-ink-700 text-sm px-2"
 							>
 								<option value="one_time">One-time</option>
 								<option value="reusable">Reusable</option>
@@ -428,30 +428,30 @@ export default function BoardSettingsDrawer({
 								type="button"
 								onClick={onCreateInvite}
 								disabled={isCreatingInvite}
-								className="h-9 rounded-lg border border-slate-600 px-3 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-60"
+								className="h-9 rounded-lg border border-ink-600 px-3 text-sm text-ink-200 hover:bg-ink-800 disabled:opacity-60"
 							>
 								{isCreatingInvite ? "Creating..." : "Create invite"}
 							</button>
 						</div>
 						{inviteLink ? (
-							<p className="text-xs text-amber-300 break-all mb-2">
+							<p className="text-xs text-marigold-300 break-all mb-2">
 								{inviteLink}
 							</p>
 						) : null}
 						{inviteMessage ? (
-							<p className="text-xs text-slate-400 mb-2">{inviteMessage}</p>
+							<p className="text-xs text-ink-400 mb-2">{inviteMessage}</p>
 						) : null}
 						{activeInvites.length > 0 ? (
 							<div className="flex flex-col gap-2">
 								<div className="flex items-center justify-between">
-									<span className="text-xs text-slate-300">
+									<span className="text-xs text-ink-300">
 										Active invites ({activeInvites.length})
 									</span>
 									<button
 										type="button"
 										onClick={onCleanupInvites}
 										disabled={isCleaningInvites}
-										className="rounded border border-slate-600 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-60"
+										className="rounded border border-ink-600 px-2 py-1 text-xs text-ink-300 hover:bg-ink-800 disabled:opacity-60"
 									>
 										{isCleaningInvites ? "Cleaning..." : "Cleanup"}
 									</button>
@@ -459,7 +459,7 @@ export default function BoardSettingsDrawer({
 								{activeInvites.map((invite) => (
 									<div
 										key={invite.id}
-										className="flex items-center justify-between gap-2 rounded border border-slate-700 px-3 py-2 text-xs text-slate-300"
+										className="flex items-center justify-between gap-2 rounded border border-ink-700 px-3 py-2 text-xs text-ink-300"
 									>
 										<span className="truncate">
 											{invite.role} |{" "}
@@ -482,8 +482,8 @@ export default function BoardSettingsDrawer({
 				) : null}
 
 				{/* Board settings */}
-				<div className="p-4 border-b border-slate-700/50">
-					<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+				<div className="p-4 border-b border-ink-700/50">
+					<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-3">
 						Settings
 					</h3>
 					{isOwner ? (
@@ -493,14 +493,14 @@ export default function BoardSettingsDrawer({
 									value={boardTitleDraft}
 									onChange={(e) => onBoardTitleDraftChange(e.target.value)}
 									aria-label="Board title"
-									className="h-9 flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-slate-500"
+									className="h-9 flex-1 rounded-lg border border-ink-700 bg-ink-950 px-3 text-sm text-ink-100 outline-none focus:border-ink-500"
 									placeholder="Board title"
 								/>
 								<button
 									type="button"
 									onClick={onRenameBoard}
 									disabled={isRenamingBoard}
-									className="h-9 rounded-lg border border-slate-600 px-3 text-sm text-slate-200 hover:bg-slate-800 disabled:opacity-60"
+									className="h-9 rounded-lg border border-ink-600 px-3 text-sm text-ink-200 hover:bg-ink-800 disabled:opacity-60"
 								>
 									{isRenamingBoard ? "Saving..." : "Rename"}
 								</button>
@@ -519,23 +519,23 @@ export default function BoardSettingsDrawer({
 							type="button"
 							onClick={() => setConfirmAction({ type: "leaveBoard" })}
 							disabled={isLeavingBoard}
-							className="h-9 rounded-lg border border-amber-600/70 px-3 text-sm text-amber-300 hover:bg-amber-950/30 disabled:opacity-60"
+							className="h-9 rounded-lg border border-marigold-600/70 px-3 text-sm text-marigold-300 hover:bg-marigold-950/30 disabled:opacity-60"
 						>
 							{isLeavingBoard ? "Leaving..." : "Leave board"}
 						</button>
 					)}
 					{boardMessage ? (
-						<p className="mt-2 text-xs text-amber-300">{boardMessage}</p>
+						<p className="mt-2 text-xs text-marigold-300">{boardMessage}</p>
 					) : null}
 				</div>
 
 				{/* Members */}
 				<div className="p-4">
-					<h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400 mb-3">
+					<h3 className="text-xs font-semibold uppercase tracking-wide text-ink-400 mb-3">
 						Members ({members.length})
 					</h3>
 					{members.length === 0 ? (
-						<p className="text-xs text-slate-500">No members found.</p>
+						<p className="text-xs text-ink-500">No members found.</p>
 					) : (
 						<div className="space-y-2">
 							{members.map((member) => {
@@ -545,20 +545,20 @@ export default function BoardSettingsDrawer({
 								return (
 									<div
 										key={member.userId}
-										className="rounded border border-slate-700 bg-slate-950/50 px-3 py-2"
+										className="rounded border border-ink-700 bg-ink-950/50 px-3 py-2"
 									>
 										<div className="flex flex-wrap items-center justify-between gap-2">
 											<div className="min-w-0">
-												<p className="text-xs text-slate-200 truncate">
+												<p className="text-xs text-ink-200 truncate">
 													{member.displayName || member.userId}
 													{isCurrentUser ? " (you)" : ""}
 												</p>
 												{member.displayName ? (
-													<p className="text-[11px] text-slate-500 truncate">
+													<p className="text-[11px] text-ink-500 truncate">
 														{member.userId}
 													</p>
 												) : null}
-												<p className="text-[11px] text-slate-500">
+												<p className="text-[11px] text-ink-500">
 													Added{" "}
 													{new Date(member.createdAt).toLocaleDateString()}
 												</p>
@@ -577,7 +577,7 @@ export default function BoardSettingsDrawer({
 															memberActionUserId === member.userId ||
 															isTransferringOwnership
 														}
-														className="h-7 rounded border border-amber-600/70 px-2 text-xs text-amber-300 hover:bg-amber-950/30 disabled:opacity-60"
+														className="h-7 rounded border border-marigold-600/70 px-2 text-xs text-marigold-300 hover:bg-marigold-950/30 disabled:opacity-60"
 													>
 														Make owner
 													</button>
@@ -596,7 +596,7 @@ export default function BoardSettingsDrawer({
 															isTransferringOwnership
 														}
 														aria-label={`Role for ${member.displayName || member.userId}`}
-														className="h-7 rounded border border-slate-700 bg-slate-900 px-2 text-xs text-slate-200"
+														className="h-7 rounded border border-ink-700 bg-ink-900 px-2 text-xs text-ink-200"
 													>
 														<option value="editor">editor</option>
 														<option value="viewer">viewer</option>
@@ -734,34 +734,34 @@ function StartSessionForm({
 	return (
 		<div className="space-y-3">
 			<div className="flex items-center gap-3">
-				<label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+				<label className="flex items-center gap-2 text-xs text-ink-300 cursor-pointer">
 					<input
 						type="checkbox"
 						checked={allowAnonymous}
 						onChange={(e) => onAllowAnonymousChange(e.target.checked)}
-						className="rounded border-slate-600"
+						className="rounded border-ink-600"
 					/>
 					Allow anonymous guests
 				</label>
 			</div>
 			<div className="flex items-center gap-3">
-				<label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+				<label className="flex items-center gap-2 text-xs text-ink-300 cursor-pointer">
 					<input
 						type="checkbox"
 						checked={guestsCanEdit}
 						onChange={(e) => onGuestsCanEditChange(e.target.checked)}
-						className="rounded border-slate-600"
+						className="rounded border-ink-600"
 					/>
 					Guests can add and edit notes
 				</label>
 			</div>
 			<div className="flex items-center gap-2">
-				<label className="text-xs text-slate-400">
+				<label className="text-xs text-ink-400">
 					Duration:
 					<select
 						value={duration}
 						onChange={(e) => onDurationChange(Number(e.target.value))}
-						className="ml-2 h-8 rounded-lg bg-slate-950 border border-slate-700 text-xs px-2"
+						className="ml-2 h-8 rounded-lg bg-ink-950 border border-ink-700 text-xs px-2"
 					>
 						<option value={30}>30 minutes</option>
 						<option value={60}>1 hour</option>
@@ -774,7 +774,7 @@ function StartSessionForm({
 				type="button"
 				onClick={onStart}
 				disabled={isStarting}
-				className="h-9 w-full rounded-lg bg-amber-400 text-slate-900 text-sm font-semibold disabled:opacity-60"
+				className="h-9 w-full rounded-lg bg-marigold-400 text-ink-900 text-sm font-semibold disabled:opacity-60"
 			>
 				{isStarting ? "Starting..." : "Start Live Session"}
 			</button>
@@ -811,11 +811,11 @@ function ActiveSessionView({
 	return (
 		<div className="space-y-3">
 			{/* Code display */}
-			<div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-center">
-				<p className="text-3xl font-mono font-bold text-amber-300 tracking-[0.4em]">
+			<div className="rounded-lg border border-marigold-500/30 bg-marigold-500/10 p-3 text-center">
+				<p className="text-3xl font-mono font-bold text-marigold-300 tracking-[0.4em]">
 					{session.code}
 				</p>
-				<p className="text-xs text-slate-400 mt-1">
+				<p className="text-xs text-ink-400 mt-1">
 					{countdown} remaining
 					{session.allowAnonymous ? " \u00b7 Anonymous allowed" : ""}
 					{session.defaultRole === "editor"
@@ -833,7 +833,7 @@ function ActiveSessionView({
 						setCodeCopied(true);
 						setTimeout(() => setCodeCopied(false), 2000);
 					}}
-					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-slate-600 text-xs text-slate-200 hover:bg-slate-800"
+					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-ink-600 text-xs text-ink-200 hover:bg-ink-800"
 				>
 					<Copy className="w-3 h-3" />
 					{codeCopied ? "Copied!" : "Copy Code"}
@@ -845,7 +845,7 @@ function ActiveSessionView({
 						setLinkCopied(true);
 						setTimeout(() => setLinkCopied(false), 2000);
 					}}
-					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-slate-600 text-xs text-slate-200 hover:bg-slate-800"
+					className="flex-1 inline-flex items-center justify-center gap-1.5 h-8 rounded-lg border border-ink-600 text-xs text-ink-200 hover:bg-ink-800"
 				>
 					<Copy className="w-3 h-3" />
 					{linkCopied ? "Copied!" : "Copy Join Link"}
@@ -855,26 +855,26 @@ function ActiveSessionView({
 			{/* Participants */}
 			{participants.length > 0 ? (
 				<div>
-					<p className="text-xs text-slate-400 mb-2">
+					<p className="text-xs text-ink-400 mb-2">
 						Participants ({participants.length})
 					</p>
 					<div className="space-y-1">
 						{participants.map((p) => (
 							<div
 								key={p.id}
-								className="flex items-center justify-between gap-2 rounded border border-slate-700/50 px-2 py-1.5 text-xs"
+								className="flex items-center justify-between gap-2 rounded border border-ink-700/50 px-2 py-1.5 text-xs"
 							>
 								<div className="min-w-0">
-									<span className="text-slate-200 truncate">
+									<span className="text-ink-200 truncate">
 										{p.displayName || p.userId.slice(0, 8)}
 									</span>
 									{p.isAnonymous ? (
-										<span className="ml-1.5 rounded-full bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-400">
+										<span className="ml-1.5 rounded-full bg-ink-700 px-1.5 py-0.5 text-[10px] text-ink-400">
 											guest
 										</span>
 									) : null}
 									{p.userId === currentUserId ? (
-										<span className="ml-1 text-slate-500">(you)</span>
+										<span className="ml-1 text-ink-500">(you)</span>
 									) : null}
 								</div>
 								{isHost &&
@@ -888,7 +888,7 @@ function ActiveSessionView({
 												e.target.value === "editor" ? "editor" : "viewer",
 											)
 										}
-										className="h-6 rounded border border-slate-700 bg-slate-900 px-1.5 text-[11px] text-slate-200"
+										className="h-6 rounded border border-ink-700 bg-ink-900 px-1.5 text-[11px] text-ink-200"
 									>
 										<option value="viewer">viewer</option>
 										<option value="editor">editor</option>

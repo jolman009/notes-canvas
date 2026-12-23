@@ -24,7 +24,7 @@ export default function Header() {
 	}
 
 	return (
-		<header className="h-16 px-6 flex items-center justify-between bg-slate-900/95 text-slate-100 border-b border-slate-700/80">
+		<header className="h-16 px-6 flex items-center justify-between bg-ink-900/95 text-ink-100 border-b border-ink-700/80">
 			<Link
 				to="/boards"
 				className="flex items-center"
@@ -32,7 +32,7 @@ export default function Header() {
 			>
 				<BrandLockup />
 			</Link>
-			<span className="text-sm text-slate-400" aria-live="polite">
+			<span className="text-sm text-ink-400" aria-live="polite">
 				{displayName ? `Signed in as ${displayName}` : "Guest"}
 			</span>
 		</header>

@@ -51,18 +51,18 @@ export default function Inspector({
 
 	return (
 		<aside
-			className={`rounded-2xl border border-slate-700 bg-slate-900/85 p-4 flex flex-col gap-3 overflow-y-auto ${className ?? ""}`}
+			className={`rounded-2xl border border-ink-700 bg-ink-900/85 p-4 flex flex-col gap-3 overflow-y-auto ${className ?? ""}`}
 		>
 			<div>
-				<h3 className="text-sm font-semibold uppercase tracking-wide text-slate-300">
+				<h3 className="text-sm font-semibold uppercase tracking-wide text-ink-300">
 					Inspector
 				</h3>
-				<p className="text-xs text-slate-500 mt-1">
+				<p className="text-xs text-ink-500 mt-1">
 					Select a note to edit details in one place.
 				</p>
 			</div>
 			{!selectedNote ? (
-				<div className="rounded-xl border border-slate-700 bg-slate-950/60 p-4 text-sm text-slate-400">
+				<div className="rounded-xl border border-ink-700 bg-ink-950/60 p-4 text-sm text-ink-400">
 					No note selected.
 				</div>
 			) : (
@@ -70,7 +70,7 @@ export default function Inspector({
 					<div
 						role="tablist"
 						aria-label="Inspector tabs"
-						className="grid grid-cols-2 gap-2 rounded-lg bg-slate-950/70 p-1"
+						className="grid grid-cols-2 gap-2 rounded-lg bg-ink-950/70 p-1"
 					>
 						{TABS.map((tab) => (
 							<button
@@ -83,8 +83,8 @@ export default function Inspector({
 								onClick={() => setInspectorTab(tab)}
 								className={`h-10 rounded text-xs capitalize ${
 									inspectorTab === tab
-										? "bg-slate-800 text-slate-100"
-										: "text-slate-400 hover:bg-slate-900"
+										? "bg-ink-800 text-ink-100"
+										: "text-ink-400 hover:bg-ink-900"
 								}`}
 							>
 								{tab}
@@ -105,7 +105,7 @@ export default function Inspector({
 										onUpdateNote(selectedNote.id, "title", event.target.value)
 									}
 									aria-label="Note title"
-									className="h-10 rounded-lg bg-slate-950 border border-slate-700 px-3 text-sm outline-none focus:border-slate-500"
+									className="h-10 rounded-lg bg-ink-950 border border-ink-700 px-3 text-sm outline-none focus:border-ink-500"
 									placeholder="Title"
 								/>
 								<NoteBodyEditor
@@ -120,7 +120,7 @@ export default function Inspector({
 										onUpdateNote(selectedNote.id, "tag", event.target.value)
 									}
 									aria-label="Note tag"
-									className="h-10 rounded-lg bg-slate-950 border border-slate-700 px-3 text-sm outline-none focus:border-slate-500"
+									className="h-10 rounded-lg bg-ink-950 border border-ink-700 px-3 text-sm outline-none focus:border-ink-500"
 									placeholder="Tag"
 								/>
 							</>
@@ -128,7 +128,7 @@ export default function Inspector({
 						{inspectorTab === "media" ? (
 							<>
 								<div className="flex items-center gap-2 flex-wrap">
-									<label className="text-xs px-2 py-1 rounded border border-slate-600 bg-slate-950 cursor-pointer text-slate-200">
+									<label className="text-xs px-2 py-1 rounded border border-ink-600 bg-ink-950 cursor-pointer text-ink-200">
 										Upload image
 										<input
 											type="file"
@@ -146,7 +146,7 @@ export default function Inspector({
 										<>
 											<button
 												type="button"
-												className="text-xs px-2 py-1 rounded border border-slate-600 bg-slate-950 text-slate-200"
+												className="text-xs px-2 py-1 rounded border border-ink-600 bg-ink-950 text-ink-200"
 												onClick={() =>
 													onUpdateNote(
 														selectedNote.id,
@@ -163,14 +163,14 @@ export default function Inspector({
 											</button>
 											<button
 												type="button"
-												className="text-xs px-2 py-1 rounded border border-slate-600 bg-slate-950 text-slate-200"
+												className="text-xs px-2 py-1 rounded border border-ink-600 bg-ink-950 text-ink-200"
 												onClick={() => onFitNoteToImage(selectedNote.id)}
 											>
 												Fit note
 											</button>
 											<button
 												type="button"
-												className="text-xs px-2 py-1 rounded border border-slate-600 bg-slate-950 text-slate-200"
+												className="text-xs px-2 py-1 rounded border border-ink-600 bg-ink-950 text-ink-200"
 												onClick={() => onRemoveNoteImage(selectedNote.id)}
 											>
 												Remove image
@@ -179,7 +179,7 @@ export default function Inspector({
 									) : null}
 								</div>
 								{selectedNote.imageDataUrl ? (
-									<div className="rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
+									<div className="rounded-lg overflow-hidden border border-ink-700 bg-ink-950">
 										<img
 											src={selectedNote.imageDataUrl}
 											alt="Selected note attachment"
@@ -188,7 +188,7 @@ export default function Inspector({
 										/>
 									</div>
 								) : (
-									<p className="text-xs text-slate-500">No image attached.</p>
+									<p className="text-xs text-ink-500">No image attached.</p>
 								)}
 							</>
 						) : null}
@@ -200,7 +200,7 @@ export default function Inspector({
 										onUpdateNote(selectedNote.id, "link", event.target.value)
 									}
 									aria-label="Note link URL"
-									className="h-10 rounded-lg bg-slate-950 border border-slate-700 px-3 text-sm outline-none focus:border-slate-500"
+									className="h-10 rounded-lg bg-ink-950 border border-ink-700 px-3 text-sm outline-none focus:border-ink-500"
 									placeholder="https://example.com"
 								/>
 								{selectedNote.link.trim().length > 0 ? (
@@ -208,12 +208,12 @@ export default function Inspector({
 										href={toSafeLink(selectedNote.link)}
 										target="_blank"
 										rel="noreferrer noopener"
-										className="text-xs text-amber-300 underline"
+										className="text-xs text-marigold-300 underline"
 									>
 										Open link
 									</a>
 								) : (
-									<p className="text-xs text-slate-500">No link set.</p>
+									<p className="text-xs text-ink-500">No link set.</p>
 								)}
 							</>
 						) : null}
@@ -230,7 +230,7 @@ export default function Inspector({
 											className={`h-8 w-8 rounded-full border ${
 												selectedNote.color === color
 													? "border-white"
-													: "border-slate-700"
+													: "border-ink-700"
 											}`}
 											style={{ backgroundColor: color }}
 											title={NOTE_COLOR_LABELS[color] || color}
@@ -252,8 +252,8 @@ export default function Inspector({
 											}
 											className={`h-8 min-w-8 rounded border px-2 text-sm ${
 												selectedNote.reactionEmoji === emoji
-													? "border-amber-400 bg-amber-400/10"
-													: "border-slate-600 bg-slate-950"
+													? "border-marigold-400 bg-marigold-400/10"
+													: "border-ink-600 bg-ink-950"
 											}`}
 											aria-label={`Set reaction ${emoji}`}
 										>

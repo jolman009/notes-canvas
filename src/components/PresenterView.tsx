@@ -81,15 +81,15 @@ export default function PresenterView({
 			role="dialog"
 			aria-modal="true"
 			aria-label="Join this session"
-			className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-slate-100"
+			className="fixed inset-0 z-50 flex flex-col bg-ink-950 text-ink-100"
 		>
 			<div className="flex items-center justify-between gap-3 p-4">
-				<p className="truncate text-sm text-slate-400">{boardTitle}</p>
+				<p className="truncate text-sm text-ink-400">{boardTitle}</p>
 				<div className="flex items-center gap-2">
 					<button
 						type="button"
 						onClick={() => void toggleFullscreen()}
-						className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+						className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ink-600 px-3 py-2 text-sm text-ink-200 hover:bg-ink-800"
 					>
 						{isFullscreen ? (
 							<Minimize className="h-4 w-4" />
@@ -102,7 +102,7 @@ export default function PresenterView({
 						ref={closeButtonRef}
 						type="button"
 						onClick={onClose}
-						className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+						className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-ink-600 px-3 py-2 text-sm text-ink-200 hover:bg-ink-800"
 					>
 						<X className="h-4 w-4" />
 						Back to board
@@ -112,15 +112,15 @@ export default function PresenterView({
 
 			<div className="flex flex-1 flex-col items-center justify-center gap-8 overflow-y-auto p-6 text-center lg:flex-row lg:gap-16">
 				<div className="flex flex-col items-center gap-4">
-					<p className="text-2xl text-slate-300 md:text-4xl">
+					<p className="text-2xl text-ink-300 md:text-4xl">
 						Go to{" "}
 						<span className="font-semibold text-white">{joinAddress}</span>
 					</p>
-					<p className="text-xl text-slate-400 md:text-2xl">
+					<p className="text-xl text-ink-400 md:text-2xl">
 						and enter this code
 					</p>
 					<p
-						className="font-mono font-bold leading-none tracking-[0.2em] text-amber-300"
+						className="font-mono font-bold leading-none tracking-[0.2em] text-marigold-300"
 						style={{ fontSize: "clamp(3.5rem, 13vw, 12rem)" }}
 					>
 						{code}
@@ -140,11 +140,11 @@ export default function PresenterView({
 							}}
 						/>
 					</div>
-					<p className="text-lg text-slate-400">or scan with a phone camera</p>
+					<p className="text-lg text-ink-400">or scan with a phone camera</p>
 				</div>
 			</div>
 
-			<p className="p-4 text-center text-lg text-slate-400" aria-live="polite">
+			<p className="p-4 text-center text-lg text-ink-400" aria-live="polite">
 				{participantCount} joined
 				{remaining ? ` · ${remaining} left` : ""}
 			</p>

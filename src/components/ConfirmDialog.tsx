@@ -88,7 +88,7 @@ export default function ConfirmDialog({
 	const confirmButtonClass =
 		variant === "destructive"
 			? "bg-rose-600 text-white hover:bg-rose-500"
-			: "bg-amber-400 text-slate-900 hover:bg-amber-300";
+			: "bg-marigold-400 text-ink-900 hover:bg-marigold-300";
 
 	return createPortal(
 		<div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -106,13 +106,13 @@ export default function ConfirmDialog({
 				aria-modal="true"
 				aria-labelledby={titleId}
 				aria-describedby={description ? descId : undefined}
-				className="relative z-10 w-full max-w-md rounded-xl border border-slate-700 bg-slate-900 p-6 shadow-2xl"
+				className="relative z-10 w-full max-w-md rounded-xl border border-ink-700 bg-ink-900 p-6 shadow-2xl"
 			>
-				<h2 id={titleId} className="text-lg font-semibold text-slate-100">
+				<h2 id={titleId} className="text-lg font-semibold text-ink-100">
 					{title}
 				</h2>
 				{description ? (
-					<p id={descId} className="mt-2 text-sm text-slate-400">
+					<p id={descId} className="mt-2 text-sm text-ink-400">
 						{description}
 					</p>
 				) : null}
@@ -122,7 +122,7 @@ export default function ConfirmDialog({
 						value={promptValue}
 						onChange={(e) => setPromptValue(e.target.value)}
 						placeholder={promptPlaceholder}
-						className="mt-3 w-full h-10 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 outline-none focus:border-slate-500"
+						className="mt-3 w-full h-10 rounded-lg border border-ink-700 bg-ink-950 px-3 text-sm text-ink-100 outline-none focus:border-ink-500"
 					/>
 				) : null}
 				<div className="mt-5 flex items-center justify-end gap-3">
@@ -130,7 +130,7 @@ export default function ConfirmDialog({
 						ref={cancelRef}
 						type="button"
 						onClick={onCancel}
-						className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+						className="rounded-lg border border-ink-600 px-4 py-2 text-sm text-ink-200 hover:bg-ink-800"
 					>
 						{cancelLabel}
 					</button>

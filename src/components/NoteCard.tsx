@@ -33,12 +33,12 @@ export default function NoteCard({
 	const ringClass = editingBy
 		? "ring-2 ring-sky-400/60"
 		: isActive || isSelected
-			? "ring-2 ring-amber-200/70"
+			? "ring-2 ring-marigold-200/70"
 			: "";
 
 	return (
 		<div
-			className={`absolute cursor-default rounded-xl border border-slate-800/30 shadow-xl animate-note-appear transition-shadow duration-150 ${ringClass}`}
+			className={`absolute cursor-default rounded-xl border border-ink-800/30 shadow-xl animate-note-appear transition-shadow duration-150 ${ringClass}`}
 			style={{
 				left: note.x,
 				top: note.y,
@@ -57,14 +57,14 @@ export default function NoteCard({
 				onPointerDown={(event) => onStartDrag(note.id, event)}
 				className="h-10 px-3 flex items-center justify-between cursor-grab active:cursor-grabbing bg-black/10 rounded-t-xl select-none touch-none"
 			>
-				<span className="text-xs font-semibold uppercase tracking-wide text-slate-800/70">
+				<span className="text-xs font-semibold uppercase tracking-wide text-ink-800/70">
 					note
 				</span>
 				<div className="flex items-center gap-1">
 					<button
 						type="button"
 						onClick={() => onRemove(note.id)}
-						className="ml-1 p-2 rounded text-slate-800/70 hover:bg-black/10 hover:text-slate-950"
+						className="ml-1 p-2 rounded text-ink-800/70 hover:bg-black/10 hover:text-ink-950"
 						aria-label="Delete note"
 					>
 						<Trash2 className="w-4 h-4" />
@@ -73,17 +73,17 @@ export default function NoteCard({
 			</div>
 
 			<div className="h-[calc(100%-2.5rem)] px-3 py-2 flex flex-col gap-2">
-				<h4 className="text-sm font-semibold text-slate-900 truncate">
+				<h4 className="text-sm font-semibold text-ink-900 truncate">
 					{note.title.trim() || "Untitled note"}
 				</h4>
 				{note.body.trim() ? (
 					<NoteBody
 						body={note.body}
 						onToggleTask={(taskIndex) => onToggleTask(note.id, taskIndex)}
-						className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-slate-900/85"
+						className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-ink-900/85"
 					/>
 				) : (
-					<p className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-slate-900/85">
+					<p className="min-h-0 flex-1 overflow-hidden text-xs leading-relaxed text-ink-900/85">
 						No content yet. Use the inspector to edit this note.
 					</p>
 				)}
@@ -105,7 +105,7 @@ export default function NoteCard({
 				) : null}
 				<div className="flex items-center gap-1 flex-wrap mt-auto">
 					{note.tag.trim() ? (
-						<span className="rounded bg-black/15 px-1.5 py-0.5 text-[11px] text-slate-900/80">
+						<span className="rounded bg-black/15 px-1.5 py-0.5 text-[11px] text-ink-900/80">
 							#{note.tag.trim()}
 						</span>
 					) : null}
@@ -121,7 +121,7 @@ export default function NoteCard({
 						</a>
 					) : null}
 					{note.reactionEmoji ? (
-						<span className="rounded bg-black/15 px-1.5 py-0.5 text-[11px] text-slate-900/90">
+						<span className="rounded bg-black/15 px-1.5 py-0.5 text-[11px] text-ink-900/90">
 							{note.reactionEmoji}
 						</span>
 					) : null}
@@ -134,8 +134,8 @@ export default function NoteCard({
 							onClick={() => onReactionToggle(note.id, emoji)}
 							className={`min-h-[36px] min-w-[36px] rounded border px-1.5 py-0.5 text-xs ${
 								note.reactionEmoji === emoji
-									? "border-slate-900/70 bg-black/20 text-slate-900"
-									: "border-black/20 bg-black/10 text-slate-900/85"
+									? "border-ink-900/70 bg-black/20 text-ink-900"
+									: "border-black/20 bg-black/10 text-ink-900/85"
 							}`}
 							aria-label={`Set reaction ${emoji}`}
 						>
@@ -150,7 +150,7 @@ export default function NoteCard({
 				onPointerDown={(event) => onStartResize(note.id, event)}
 				title="Resize note"
 			>
-				<GripHorizontal className="w-4 h-4 text-slate-800/60" />
+				<GripHorizontal className="w-4 h-4 text-ink-800/60" />
 			</div>
 		</div>
 	);

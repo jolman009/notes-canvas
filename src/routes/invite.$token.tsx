@@ -180,18 +180,18 @@ function InvitePage() {
 	}, [session, token, navigate]);
 
 	return (
-		<main className="min-h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center">
-			<div className="w-full max-w-lg rounded-xl border border-slate-700 bg-slate-900 p-6 text-center">
-				<p className="text-slate-200">{message}</p>
+		<main className="min-h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center">
+			<div className="w-full max-w-lg rounded-xl border border-ink-700 bg-ink-900 p-6 text-center">
+				<p className="text-ink-200">{message}</p>
 				{status === "loading" ? (
-					<p className="mt-2 text-sm text-slate-400">Please wait...</p>
+					<p className="mt-2 text-sm text-ink-400">Please wait...</p>
 				) : null}
 				{status === "joined" || status === "already-member" ? (
 					<div className="mt-4">
 						<Link
 							to="/board/$boardId"
 							params={{ boardId: joinedBoardId }}
-							className="inline-flex items-center rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900"
+							className="inline-flex items-center rounded-lg bg-marigold-400 px-4 py-2 text-sm font-semibold text-ink-900"
 						>
 							Open board now
 						</Link>
@@ -205,13 +205,13 @@ function InvitePage() {
 					<div className="mt-4 flex items-center justify-center gap-3">
 						<Link
 							to="/boards"
-							className="inline-flex items-center rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+							className="inline-flex items-center rounded-lg border border-ink-600 px-4 py-2 text-sm text-ink-200 hover:bg-ink-800"
 						>
 							Go to boards
 						</Link>
 						<Link
 							to="/login"
-							className="inline-flex items-center rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-800"
+							className="inline-flex items-center rounded-lg border border-ink-600 px-4 py-2 text-sm text-ink-200 hover:bg-ink-800"
 						>
 							Log in
 						</Link>

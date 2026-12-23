@@ -135,12 +135,12 @@ export function clamp(value: number, min: number, max: number) {
 
 export function roleBadgeClassName(role: "owner" | "editor" | "viewer") {
 	if (role === "owner") {
-		return "border border-amber-500/50 bg-amber-500/10 text-amber-200";
+		return "border border-marigold-500/50 bg-marigold-500/10 text-marigold-200";
 	}
 	if (role === "editor") {
 		return "border border-sky-500/50 bg-sky-500/10 text-sky-200";
 	}
-	return "border border-slate-500/50 bg-slate-500/10 text-slate-200";
+	return "border border-ink-500/50 bg-ink-500/10 text-ink-200";
 }
 
 export function toSafeLink(value: string) {

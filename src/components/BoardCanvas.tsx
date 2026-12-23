@@ -111,24 +111,24 @@ function SessionBanner({
 	};
 
 	return (
-		<div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
+		<div className="flex flex-wrap items-center gap-3 rounded-lg border border-marigold-500/30 bg-marigold-500/10 px-3 py-2 text-sm">
 			<span className="flex items-center gap-1.5">
 				<span className="relative flex h-2 w-2">
-					<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-					<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+					<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold-400 opacity-75" />
+					<span className="relative inline-flex h-2 w-2 rounded-full bg-marigold-400" />
 				</span>
-				<span className="font-mono font-bold text-amber-300 tracking-wider">
+				<span className="font-mono font-bold text-marigold-300 tracking-wider">
 					{code}
 				</span>
 			</span>
-			<span className="text-slate-400">
+			<span className="text-ink-400">
 				{participantCount} participant{participantCount !== 1 ? "s" : ""}
 			</span>
-			<span className="text-slate-400">{remaining}</span>
+			<span className="text-ink-400">{remaining}</span>
 			<button
 				type="button"
 				onClick={() => void copyCode()}
-				className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-xs text-amber-300 hover:bg-amber-500/20"
+				className="inline-flex items-center gap-1 rounded border border-marigold-500/40 px-2 py-0.5 text-xs text-marigold-300 hover:bg-marigold-500/20"
 			>
 				<Copy className="w-3 h-3" />
 				{copied ? "Copied!" : "Copy code"}
@@ -136,7 +136,7 @@ function SessionBanner({
 			<button
 				type="button"
 				onClick={() => setPresenterOpen(true)}
-				className="inline-flex items-center gap-1 rounded border border-amber-500/40 px-2 py-0.5 text-xs text-amber-300 hover:bg-amber-500/20"
+				className="inline-flex items-center gap-1 rounded border border-marigold-500/40 px-2 py-0.5 text-xs text-marigold-300 hover:bg-marigold-500/20"
 			>
 				<Presentation className="w-3 h-3" />
 				Show join screen
@@ -772,7 +772,7 @@ export default function BoardCanvas({
 	};
 
 	return (
-		<main className="h-[calc(100vh-4rem)] bg-slate-950 text-slate-100">
+		<main className="h-[calc(100vh-4rem)] bg-ink-950 text-ink-100">
 			<section className="h-full p-4 md:p-6 flex flex-col gap-4">
 				<CanvasToolbar
 					title={title}
@@ -828,11 +828,11 @@ export default function BoardCanvas({
 						role="toolbar"
 						aria-label="Canvas board - use arrow keys to move notes, Tab to cycle, Delete to remove"
 						onKeyDown={handleCanvasKeyDown}
-						className="relative min-h-[420px] lg:min-h-0 border border-slate-700 rounded-2xl overflow-hidden touch-none"
+						className="relative min-h-[420px] lg:min-h-0 border border-ink-700 rounded-2xl overflow-hidden touch-none"
 						style={{
-							backgroundColor: "#0f172a",
+							backgroundColor: "var(--color-ink-900)",
 							backgroundImage:
-								"linear-gradient(rgba(148,163,184,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.12) 1px, transparent 1px)",
+								"linear-gradient(rgba(160,151,173,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(160,151,173,0.12) 1px, transparent 1px)",
 							backgroundSize: `${GRID_SIZE * zoom}px ${GRID_SIZE * zoom}px`,
 							backgroundPosition: `${panX}px ${panY}px`,
 							cursor: isPanning ? "grabbing" : "grab",
@@ -875,7 +875,7 @@ export default function BoardCanvas({
 					type="button"
 					onClick={() => setMobileInspectorOpen(true)}
 					aria-label="Open inspector"
-					className="fixed bottom-4 right-4 z-30 lg:hidden inline-flex items-center gap-2 px-4 py-3 rounded-full bg-slate-800 border border-slate-600 text-slate-200 text-sm font-medium shadow-lg hover:bg-slate-700 transition-colors"
+					className="fixed bottom-4 right-4 z-30 lg:hidden inline-flex items-center gap-2 px-4 py-3 rounded-full bg-ink-800 border border-ink-600 text-ink-200 text-sm font-medium shadow-lg hover:bg-ink-700 transition-colors"
 				>
 					<PanelBottomOpen className="w-4 h-4" />
 					Inspector
@@ -896,16 +896,16 @@ export default function BoardCanvas({
 							role="dialog"
 							aria-modal="true"
 							aria-label="Inspector"
-							className="fixed inset-x-0 bottom-0 z-50 lg:hidden max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-slate-700 bg-slate-900 shadow-2xl animate-sheet-up"
+							className="fixed inset-x-0 bottom-0 z-50 lg:hidden max-h-[70vh] overflow-y-auto rounded-t-2xl border-t border-ink-700 bg-ink-900 shadow-2xl animate-sheet-up"
 						>
-							<div className="flex items-center justify-between p-3 border-b border-slate-700/50">
-								<span className="text-sm font-semibold text-slate-300">
+							<div className="flex items-center justify-between p-3 border-b border-ink-700/50">
+								<span className="text-sm font-semibold text-ink-300">
 									Inspector
 								</span>
 								<button
 									type="button"
 									onClick={() => setMobileInspectorOpen(false)}
-									className="p-1 rounded hover:bg-slate-800 text-slate-400"
+									className="p-1 rounded hover:bg-ink-800 text-ink-400"
 									aria-label="Close inspector"
 								>
 									&times;

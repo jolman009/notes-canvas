@@ -6,6 +6,34 @@
   --animate-sheet-up: sheet-up 300ms ease-out both;
   --animate-note-drop: note-drop 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Roomful palette. "ink" is the warm near-black neutral used for
+     backgrounds, borders and text; "marigold" is the brand accent.
+     ink-900 and marigold-400 are the exact logo colours. */
+  --color-ink-50: #fbf7ee;
+  --color-ink-100: #f1edf3;
+  --color-ink-200: #e1dbe6;
+  --color-ink-300: #c6bed0;
+  --color-ink-400: #a097ad;
+  --color-ink-500: #786f87;
+  --color-ink-600: #5a5169;
+  --color-ink-700: #433b51;
+  --color-ink-800: #2e2839;
+  --color-ink-900: #1b1626;
+  --color-ink-950: #110d19;
+
+  --color-marigold-50: #fff8e8;
+  --color-marigold-100: #ffefc4;
+  --color-marigold-200: #ffe08f;
+  --color-marigold-300: #ffcb57;
+  --color-marigold-400: #ffb224;
+  --color-marigold-500: #f59b0b;
+  --color-marigold-600: #d9850b;
+  --color-marigold-700: #b06508;
+  --color-marigold-800: #8c4e0c;
+  --color-marigold-900: #733f0f;
+  --color-marigold-950: #422005;
+
 }
 
 @keyframes note-drop {
@@ -46,7 +74,7 @@
 }
 
 *:focus-visible {
-  outline: 2px solid #f59e0b !important;
+  outline: 2px solid var(--color-marigold-400) !important;
   outline-offset: 2px !important;
 }
 

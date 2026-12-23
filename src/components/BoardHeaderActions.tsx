@@ -22,10 +22,10 @@ export default function BoardHeaderActions({
 		realtimeStatus === "connected"
 			? "bg-emerald-400"
 			: realtimeStatus === "connecting"
-				? "bg-amber-400"
+				? "bg-marigold-400"
 				: realtimeStatus === "error"
 					? "bg-rose-400"
-					: "bg-slate-500";
+					: "bg-ink-500";
 
 	const statusLabel =
 		realtimeStatus === "connected"
@@ -39,7 +39,7 @@ export default function BoardHeaderActions({
 	return (
 		<>
 			<span
-				className="flex items-center gap-1.5 text-xs text-slate-400"
+				className="flex items-center gap-1.5 text-xs text-ink-400"
 				title={`Realtime status: ${statusLabel}${presenceCount > 0 ? `, ${presenceCount} online` : ""}`}
 			>
 				<span
@@ -48,14 +48,16 @@ export default function BoardHeaderActions({
 				/>
 				{presenceCount > 0 ? `${presenceCount} online` : null}
 				{activeEditorCount > 0 ? (
-					<span className="text-amber-300">({activeEditorCount} editing)</span>
+					<span className="text-marigold-300">
+						({activeEditorCount} editing)
+					</span>
 				) : null}
 			</span>
 			{hasActiveSession ? (
-				<span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-xs font-bold text-amber-300 uppercase tracking-wider">
+				<span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-full bg-marigold-500/20 border border-marigold-500/40 text-xs font-bold text-marigold-300 uppercase tracking-wider">
 					<span className="relative flex h-2 w-2">
-						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-						<span className="relative inline-flex h-2 w-2 rounded-full bg-amber-400" />
+						<span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold-400 opacity-75" />
+						<span className="relative inline-flex h-2 w-2 rounded-full bg-marigold-400" />
 					</span>
 					Live
 				</span>
@@ -64,7 +66,7 @@ export default function BoardHeaderActions({
 				type="button"
 				onClick={onSettingsOpen}
 				aria-label="Board settings"
-				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-800 transition-colors"
+				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-ink-600 text-ink-200 text-sm font-medium hover:bg-ink-800 transition-colors"
 			>
 				<Settings className="w-4 h-4" />
 				<span className="hidden sm:inline">Settings</span>
@@ -72,7 +74,7 @@ export default function BoardHeaderActions({
 			<Link
 				to="/boards"
 				aria-label="Go to boards list"
-				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-800 transition-colors"
+				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-ink-600 text-ink-200 text-sm font-medium hover:bg-ink-800 transition-colors"
 			>
 				<LayoutDashboard className="w-4 h-4 sm:hidden" />
 				<span className="hidden sm:inline">Boards</span>
@@ -81,7 +83,7 @@ export default function BoardHeaderActions({
 				type="button"
 				onClick={onLogout}
 				aria-label="Log out"
-				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-slate-600 text-slate-200 text-sm font-medium hover:bg-slate-800 transition-colors"
+				className="inline-flex items-center gap-1.5 min-h-[44px] px-3 py-2 rounded-lg border border-ink-600 text-ink-200 text-sm font-medium hover:bg-ink-800 transition-colors"
 			>
 				<LogOut className="w-4 h-4 sm:hidden" />
 				<span className="hidden sm:inline">Log out</span>

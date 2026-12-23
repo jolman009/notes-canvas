@@ -2415,14 +2415,14 @@ function BoardRoute() {
 
 	if (loadError) {
 		return (
-			<main className="h-[calc(100vh-4rem)] bg-slate-950 text-slate-100 flex items-center justify-center">
+			<main className="h-[calc(100vh-4rem)] bg-ink-950 text-ink-100 flex items-center justify-center">
 				<div className="w-full max-w-md rounded-xl border border-rose-700/70 bg-rose-950/20 p-6">
 					<p className="text-sm text-rose-300">{loadError}</p>
 					<div className="mt-4 flex items-center gap-3">
 						<button
 							type="button"
 							onClick={() => void navigate({ to: "/boards" })}
-							className="inline-flex items-center rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800"
+							className="inline-flex items-center rounded-lg border border-ink-600 px-3 py-2 text-sm text-ink-200 hover:bg-ink-800"
 						>
 							Back to boards
 						</button>

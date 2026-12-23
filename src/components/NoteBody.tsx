@@ -125,7 +125,7 @@ export default function NoteBody({
 									onChange={() => onToggleTask?.(index)}
 									onPointerDown={(event) => event.stopPropagation()}
 									aria-label={checked ? "Mark as not done" : "Mark as done"}
-									className="mt-[0.2em] h-[1.1em] w-[1.1em] shrink-0 accent-slate-800"
+									className="mt-[0.2em] h-[1.1em] w-[1.1em] shrink-0 accent-ink-800"
 								/>
 								<span className={checked ? "line-through opacity-60" : ""}>
 									{renderInline(item.children, itemKey)}
