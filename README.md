@@ -1,6 +1,6 @@
-# Canvas Notes
+# Roomful
 
-Canvas Notes is a shared sticky-note board for classrooms and workshops. A host opens a board, starts a live session, and puts a six-letter code on the projector. Everyone else types the code on their own device and starts adding notes. Guests do not need an account.
+Roomful (formerly Canvas Notes) is a shared sticky-note board for classrooms and workshops. A host opens a board, starts a live session, and puts a six-letter code on the projector. Everyone else types the code on their own device and starts adding notes. Guests do not need an account.
 
 Live app: https://notes-canvas-beta.vercel.app
 
